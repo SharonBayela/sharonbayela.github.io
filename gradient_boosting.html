@@ -18,7 +18,7 @@
   </div>
   <nav class="tabs-wrap" aria-label="Project sections">
     <ul class="tabs">
-     <li><a href="index.html">Introduction</a></li>
+      <li><a href="index.html">Introduction</a></li>
       <li><a href="dataprep_eda.html">Data Preparation and EDA</a></li>
       <li><a href="clustering.html">Clustering</a></li>
       <li><a href="pca.html">Principal Component Analysis</a></li>
@@ -36,10 +36,255 @@
   <div class="case-inner">
     <p class="eyebrow">Gradient Boosting</p>
     <h2 class="page-title">Gradient Boosting</h2>
-    <div class="placeholder">
-      <p class="eyebrow">Coming in a later module</p>
-      <p>This tab will explore gradient boosting models as an additional approach to predicting claim frequency and severity, alongside the more traditional methods used in earlier modules.</p>
-    </div>
+
+    <!-- OVERVIEW -->
+    <section id="overview" class="content-section">
+      <h3>Overview</h3>
+
+      <p>Gradient boosting builds a model as a <strong>running sum of small trees</strong>. It starts with a constant guess F<sub>0</sub> (the average claim amount for a regression, or the log-odds of the overall fraud rate for a classifier). In each round it fits a small tree h<sub>m</sub> and adds a fraction of it to the model, <strong>F<sub>m</sub>(x) = F<sub>m&minus;1</sub>(x) + &nu; h<sub>m</sub>(x)</strong>, so the final model is F<sub>0</sub> + &nu;h<sub>1</sub> + &nu;h<sub>2</sub> + &hellip; + &nu;h<sub>M</sub>. Unlike AdaBoost, no rows are re-weighted. What changes from round to round is the target each tree is asked to predict.</p>
+
+      <figure>
+        <img src="images/gb_residual_schematic.png" alt="Diagram of gradient boosting fitting trees to residuals" style="width:100%; height:auto; display:block;">
+        <figcaption><strong>Figure: The Residual-Fitting Loop.</strong> Each new tree is fit to what the current model still gets wrong, and a small step toward it is added to the model.</figcaption>
+      </figure>
+
+      <p>Each tree is fit to the <strong>negative gradient of the loss</strong> at the current model, which is the direction in which the loss falls fastest. For squared-error loss, &ell; = &frac12;(y &minus; F)<sup>2</sup>, the negative gradient is simply y &minus; F, the <strong>ordinary residual</strong>, so each tree learns what the model still gets wrong. For fraud classification with log-loss, where p = 1 / (1 + e<sup>&minus;F</sup>) is the predicted fraud probability, the negative gradient is y &minus; p. A fraud claim currently given p = 0.2 has a pseudo-residual of 0.8, and a legitimate claim given p = 0.9 has &minus;0.9. Each round is therefore one step of gradient descent carried out by a tree, which lets the step apply to claims the model has not seen. Any differentiable loss can be used, so gradient boosting handles both regression and classification, while AdaBoost handles only classification.</p>
+
+      <figure>
+        <img src="images/gb_pseudo_residuals.png" alt="Log-loss and its negative gradient for fraud classification" style="width:100%; height:auto; display:block;">
+        <figcaption><strong>Figure: Loss and Pseudo-Residuals.</strong> Left: the log-loss for a fraudulent and a legitimate claim. Right: its negative gradient, y &minus; p, which is what the next tree is fit to. The further a prediction is from the truth, the larger the residual.</figcaption>
+      </figure>
+
+      <p>The <strong>learning rate</strong> &nu; (between 0 and 1) shrinks each tree's contribution. A small &nu; takes many small corrections, needs more trees, and usually generalizes better. A &nu; of 1 lets each tree make its full correction, which is fast but fits noise sooner. The two settings trade off against each other, so a smaller learning rate needs more trees.</p>
+
+      <figure>
+        <img src="images/gb_staircase.png" alt="Gradient boosting predictions after 1, 5, 25, and 150 stumps" style="width:100%; height:auto; display:block;">
+        <figcaption><strong>Figure: The Staircase Builds Up.</strong> Real claims, one predictor (<code>Service_Claim_days</code>), stumps only. Each stump adds one step, and after 150 stumps the red curve follows the actual fraud rate (gray dots) closely.</figcaption>
+      </figure>
+
+      <p><strong>Too many trees can overfit.</strong> Every new tree fits the training data a little harder, so training loss only falls. Validation loss falls, reaches a minimum, and then rises as the model starts fitting noise. Unlike a random forest, adding trees to a boosted model is therefore not safe, and the number of trees must be chosen using validation data (early stopping). Tree depth and row subsampling also affect how quickly this happens.</p>
+    </section>
+
+    <!-- DATA PREP -->
+    <section id="data-prep" class="content-section">
+      <h3>Data Prep</h3>
+
+      <p>Supervised models learn from rows whose correct answers are known. The data is the same health insurance claims dataset as the earlier tabs (10,000 claims and 23 variables). The main model predicts the label <code>Is_Fraud</code>, with 9,171 legitimate claims (91.71%) and 829 fraudulent claims (8.29%). An optional second model predicts the numeric <code>Claim_Amount</code> (severity).</p>
+
+      <p>Link to the labeled sample data (CSV): <a href="data/gb_prepared_data.csv" download>gb_prepared_data.csv</a></p>
+
+      <figure>
+        <img src="images/gb_data_sample.png" alt="Sample of the labeled claims data" style="width:100%; height:auto; display:block;">
+        <figcaption><strong>Figure: Labeled Claims Data Sample.</strong> A few rows of the data. <code>Is_Fraud</code> is the class label. Only a subset of columns is shown.</figcaption>
+      </figure>
+
+      <p>The fraud model uses the same 14 predictors as the earlier tabs. The numeric ones are <code>Claim_Amount</code>, <code>Patient_Age</code>, <code>No_of_Claims_Provider</code>, <code>Service_Claim_days</code>, <code>Length_of_Stay</code>, <code>Prior_Visits_12m</code>, and <code>Chronic_Condition_Flag</code>, and the categorical ones are <code>Insurance_Type</code>, <code>Patient_Gender</code>, <code>Provider_Specialty</code>, <code>Visit_Type</code>, <code>State</code>, <code>Diagnosis_Code</code>, and <code>Procedure_Code</code>. The severity model uses the same predictors except <code>Claim_Amount</code>, which is its target. <code>Approved_Amount</code>, <code>Premiums</code>, and <code>Claim_Status</code> were excluded because they come from the claim amount.</p>
+
+      <p>Scikit-learn's gradient boosting needs numeric inputs, so each categorical column was one-hot encoded into 0/1 columns, giving 51 features for the fraud model and 50 for the severity model. The numeric columns were left as they are, since trees do not need scaling.</p>
+
+      <figure>
+        <table class="cluster-table">
+          <caption>One-Hot Encoding of Insurance_Type (First Three Training Claims)</caption>
+          <thead>
+            <tr>
+              <th rowspan="2">Row</th>
+              <th rowspan="2">Before</th>
+              <th colspan="5">After: Insurance_Type_ columns</th>
+            </tr>
+            <tr>
+              <th>Medicaid</th><th>Medicare</th><th>Other</th><th>Private</th><th>Self-Pay</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>9326</td><td>Medicaid</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+            <tr><td>5375</td><td>Private</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+            <tr><td>1146</td><td>Self-Pay</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+          </tbody>
+        </table>
+        <figcaption><strong>Table: One-Hot Encoding Example.</strong> Each claim has a 1 in the column matching its insurance type and 0 in the other four.</figcaption>
+      </figure>
+
+      <figure>
+        <img src="images/gb_encoded_sample.png" alt="Sample of the one-hot encoded data" style="width:100%; height:auto; display:block;">
+        <figcaption><strong>Figure: Data After One-Hot Encoding.</strong> A few of the 51 numeric columns the model receives.</figcaption>
+      </figure>
+
+      <h4>Training and Testing Sets</h4>
+
+      <p>The data was split 80/20 with <code>train_test_split</code> and <code>random_state=42</code>, stratified on <code>Is_Fraud</code>. It is the same split used for every model on this site, so the results are directly comparable. The training set builds and tunes the models, and the testing set is used only once, for the final chosen models.</p>
+
+      <figure>
+        <table class="cluster-table">
+          <caption>Training and Testing Split</caption>
+          <thead><tr><th>Dataset</th><th>Observations</th><th>Legitimate</th><th>Fraudulent</th><th>Encoded Features</th></tr></thead>
+          <tbody>
+            <tr><td>Training</td><td>8,000</td><td>7,337</td><td>663</td><td>51</td></tr>
+            <tr><td>Testing</td><td>2,000</td><td>1,834</td><td>166</td><td>51</td></tr>
+          </tbody>
+        </table>
+        <figcaption><strong>Table: Training and Testing Split.</strong> About 8.3% of claims are fraudulent in both sets.</figcaption>
+      </figure>
+
+      <figure>
+        <img src="images/gb_train_test_split.png" alt="80 percent training and 20 percent testing split" style="width:100%; height:auto; display:block;">
+        <figcaption><strong>Figure: 80/20 Split.</strong></figcaption>
+      </figure>
+
+      <figure>
+        <img src="images/gb_train_sample.png" alt="Sample of the training set" style="width:100%; height:auto; display:block;">
+        <img src="images/gb_test_sample.png" alt="Sample of the testing set" style="width:100%; height:auto; display:block; margin-top:1rem;">
+        <figcaption><strong>Figure: Training and Testing Samples.</strong> The first rows of each set.</figcaption>
+      </figure>
+
+      <p>The two sets must be disjoint, so that no claim appears in both. Otherwise the test would measure memory, not prediction, and the scores would be too optimistic. The code confirms that 0 rows are shared. All tuning used five-fold cross-validation inside the training set, so the testing set influenced no modeling decision.</p>
+    </section>
+
+    <!-- RESULTS -->
+    <section id="results" class="content-section">
+      <h3>Results</h3>
+
+      <h4>Tuning the Learning Rate, Tree Depth, and Number of Trees</h4>
+
+      <p>Three settings were tuned with five-fold cross-validation on the training set: learning rate (0.05, 0.1, 0.3), tree depth (2, 3, 4), and row subsampling (1.0, 0.8, 0.5). For each combination, validation log-loss and error rate were recorded after every tree, up to 300. The number of trees was set at the round where the cross-validated log-loss was lowest.</p>
+
+      <figure>
+        <img src="images/gb_validation_curve.png" alt="Cross-validated log-loss and error rate as trees are added" style="width:100%; height:auto; display:block;">
+        <figcaption><strong>Figure: Validation Performance as Trees Are Added.</strong> Circles mark each curve's best round. A learning rate of 0.3 reaches its minimum after only 23 trees and then rises, which is overfitting. A rate of 0.05 reaches its minimum at 187 trees and stays flat. Deeper trees overfit sooner. The error rate settles near 4.7%.</figcaption>
+      </figure>
+
+      <figure>
+        <table class="cluster-table">
+          <caption>Cross-Validation Results by Setting</caption>
+          <thead><tr><th>Learning Rate</th><th>Depth</th><th>Subsample</th><th>Best Round</th><th>CV Log-Loss</th><th>CV Error Rate</th></tr></thead>
+          <tbody>
+            <tr><td><strong>0.05</strong></td><td><strong>2</strong></td><td><strong>1.0</strong></td><td><strong>187</strong></td><td><strong>0.1076</strong></td><td><strong>0.0469</strong></td></tr>
+            <tr><td>0.05</td><td>3</td><td>1.0</td><td>158</td><td>0.1078</td><td>0.0470</td></tr>
+            <tr><td>0.05</td><td>4</td><td>1.0</td><td>114</td><td>0.1086</td><td>0.0481</td></tr>
+            <tr><td>0.10</td><td>2</td><td>1.0</td><td>94</td><td>0.1076</td><td>0.0461</td></tr>
+            <tr><td>0.10</td><td>3</td><td>1.0</td><td>82</td><td>0.1080</td><td>0.0475</td></tr>
+            <tr><td>0.10</td><td>4</td><td>1.0</td><td>59</td><td>0.1086</td><td>0.0480</td></tr>
+            <tr><td>0.30</td><td>2</td><td>1.0</td><td>23</td><td>0.1086</td><td>0.0475</td></tr>
+            <tr><td>0.30</td><td>3</td><td>1.0</td><td>27</td><td>0.1095</td><td>0.0480</td></tr>
+            <tr><td>0.30</td><td>4</td><td>1.0</td><td>14</td><td>0.1134</td><td>0.0503</td></tr>
+            <tr><td>0.10</td><td>2</td><td>0.8</td><td>81</td><td>0.1078</td><td>0.0471</td></tr>
+            <tr><td>0.10</td><td>2</td><td>0.5</td><td>111</td><td>0.1086</td><td>0.0467</td></tr>
+          </tbody>
+        </table>
+        <figcaption><strong>Table: Cross-Validation Results.</strong> The chosen setting (bold) is a learning rate of 0.05, depth 2, no subsampling, and 187 trees. A rate of 0.1 with 94 trees scored the same log-loss, so the choice between them is a near tie. Smaller learning rates need more trees, and depth 2 was as good as or better than deeper trees.</figcaption>
+      </figure>
+
+      <h4>Final Gradient Boosting Model</h4>
+
+      <p>The chosen model was refit on the full training set and scored once on the 2,000 test claims.</p>
+
+      <figure>
+        <table class="cluster-table">
+          <caption>Gradient Boosting Performance on the Test Set</caption>
+          <thead><tr><th>Metric</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td>Accuracy</td><td>95.35%</td></tr>
+            <tr><td>ROC-AUC</td><td>0.971</td></tr>
+            <tr><td>PR-AUC (baseline 0.083)</td><td>0.802</td></tr>
+            <tr><td>Fraud Precision</td><td>75.52%</td></tr>
+            <tr><td>Fraud Recall</td><td>65.06%</td></tr>
+            <tr><td>Fraud F1-Score</td><td>0.699</td></tr>
+            <tr><td>Specificity (Legitimate Recall)</td><td>98.09%</td></tr>
+            <tr><td>False Positives</td><td>35</td></tr>
+            <tr><td>False Negatives</td><td>58</td></tr>
+          </tbody>
+        </table>
+        <figcaption><strong>Table: Gradient Boosting Performance on the Test Set.</strong></figcaption>
+      </figure>
+
+      <figure>
+        <table class="cluster-table">
+          <caption>Gradient Boosting Confusion Matrix (Test Set, n = 2,000)</caption>
+          <thead><tr><th></th><th>Predicted Legitimate</th><th>Predicted Fraud</th><th>Total</th></tr></thead>
+          <tbody>
+            <tr><td>Actual Legitimate</td><td>1,799</td><td>35</td><td>1,834</td></tr>
+            <tr><td>Actual Fraud</td><td>58</td><td>108</td><td>166</td></tr>
+          </tbody>
+        </table>
+        <figcaption><strong>Table: Confusion Matrix.</strong> 108 of 166 fraudulent claims were caught, with 35 false alarms.</figcaption>
+      </figure>
+
+      <figure>
+        <img src="images/gb_confusion_matrix.png" alt="Gradient boosting confusion matrix, counts and normalized by true class" style="width:100%; height:auto; display:block;">
+        <figcaption><strong>Figure: Confusion Matrix.</strong> Counts (left) and share of each true class (right): 98% of legitimate and 65% of fraudulent claims were classified correctly.</figcaption>
+      </figure>
+
+      <p>Accuracy (95.35%) beats the 91.70% of labeling every claim legitimate. Of the 143 claims flagged, 75.52% were fraudulent, about 9 times the base rate. The cost is recall: 58 fraudulent claims were missed.</p>
+
+      <figure>
+        <img src="images/gb_importance.png" alt="Gradient boosting feature importance for fraud" style="width:100%; height:auto; display:block;">
+        <figcaption><strong>Figure: Feature Importance.</strong> <code>Service_Claim_days</code> supplies about 79%, <code>Claim_Amount</code> 18%, and <code>No_of_Claims_Provider</code> 3%. Every other feature is under 0.2%.</figcaption>
+      </figure>
+
+      <h4>Comparison with AdaBoost</h4>
+
+      <figure>
+        <table class="cluster-table">
+          <caption>Gradient Boosting vs AdaBoost on the Same Test Set</caption>
+          <thead><tr><th>Metric</th><th>AdaBoost</th><th>Gradient Boosting</th><th>Difference</th></tr></thead>
+          <tbody>
+            <tr><td>Accuracy</td><td>95.60%</td><td>95.35%</td><td>&minus;0.25 points</td></tr>
+            <tr><td>Fraud Precision</td><td>79.10%</td><td>75.52%</td><td>&minus;3.6 points</td></tr>
+            <tr><td>Fraud Recall</td><td>63.86%</td><td>65.06%</td><td>+1.2 points</td></tr>
+            <tr><td>ROC-AUC</td><td>0.973</td><td>0.971</td><td>&minus;0.002</td></tr>
+            <tr><td>PR-AUC</td><td>0.803</td><td>0.802</td><td>&minus;0.001</td></tr>
+            <tr><td>False Positives</td><td>28</td><td>35</td><td>+7</td></tr>
+            <tr><td>False Negatives</td><td>60</td><td>58</td><td>&minus;2</td></tr>
+          </tbody>
+        </table>
+        <figcaption><strong>Table: Gradient Boosting and AdaBoost.</strong> Same split, same 14 predictors, and each model at its chosen settings.</figcaption>
+      </figure>
+
+      <p>The two models perform almost identically. AdaBoost is slightly more precise (7 fewer false alarms), and gradient boosting catches 2 more fraudulent claims. The PR-AUC values differ by 0.001, and with only 166 fraudulent test claims these gaps are within noise.</p>
+
+      <h4>Extra: Predicting Claim Severity</h4>
+
+      <p>Because gradient boosting can predict a number, a regression version was also fit to <code>Claim_Amount</code> and compared with the linear regression from the Regression tab. It was tuned the same way, with five-fold cross-validation on the training set. The best setting was a learning rate of 0.1 with depth-1 trees and 78 trees.</p>
+
+      <figure>
+        <img src="images/gb_reg_validation_curve.png" alt="Cross-validated RMSE as trees are added for the severity model" style="width:100%; height:auto; display:block;">
+        <figcaption><strong>Figure: Severity Model Validation Error.</strong> Deeper trees overfit quickly: the rate 0.1, depth 3 curve rises above the always-predict-the-mean baseline after about 180 trees. Depth-1 trees were best.</figcaption>
+      </figure>
+
+      <figure>
+        <table class="cluster-table">
+          <caption>Claim Severity Performance on the Test Set</caption>
+          <thead><tr><th>Metric</th><th>Gradient Boosting</th><th>Linear Regression</th><th>Baseline (mean)</th></tr></thead>
+          <tbody>
+            <tr><td>RMSE</td><td>$415.49</td><td>$425.95</td><td>$431.18</td></tr>
+            <tr><td>MAE</td><td>$283.37</td><td>$288.89</td><td>$292.47</td></tr>
+            <tr><td>R&sup2;</td><td>0.071</td><td>0.024</td><td>0.000</td></tr>
+          </tbody>
+        </table>
+        <figcaption><strong>Table: Severity Models Compared.</strong> Gradient boosting is better than linear regression but still explains only about 7% of the variation in claim amount.</figcaption>
+      </figure>
+
+      <figure>
+        <img src="images/gb_reg_pred_vs_actual.png" alt="Predicted versus actual claim amounts for gradient boosting" style="width:100%; height:auto; display:block;">
+        <figcaption><strong>Figure: Predicted vs Actual Claim Amount.</strong> Predictions cluster in a few levels, because the best model uses depth-1 trees and <code>Service_Claim_days</code> supplies 89% of its importance. Most actual claim amounts still lie far from the diagonal.</figcaption>
+      </figure>
+    </section>
+
+    <!-- CONCLUSIONS -->
+    <section id="conclusions" class="content-section">
+      <h3>Conclusions</h3>
+
+      <p>Gradient boosting detects fraud well. It reached 95.35% accuracy, an ROC-AUC of 0.971, and a PR-AUC of 0.802. Of the claims it flagged, 75.5% were fraudulent, and it caught 108 of 166 fraudulent claims. It performed about the same as AdaBoost, so for this dataset the choice between the two boosting methods makes little difference. Both are far more precise than the decision tree (39%), which means reviewers spend much less time on false alarms.</p>
+
+      <p>The drivers of fraud are consistent across every model: <code>Service_Claim_days</code> supplies about 79% of the importance and <code>Claim_Amount</code> another 18%. Claims filed soon after service, for larger amounts, are the ones most likely to be fraudulent, and both are known at submission, which supports early detection. Claim cost is still hard to predict. Gradient boosting improved on linear regression (R&sup2; 0.071 vs 0.024), but over 90% of the variation in claim amount remains unexplained, and the same timing variable dominates again. Characteristics alone give only a weak basis for pricing severity.</p>
+
+      <p>Limits: the test set has only 166 fraudulent claims, so small differences between models are not reliable. Several settings tied in cross-validation, and a fixed 0.5 cutoff was used. The clean patterns also suggest that the data may be synthetic. XGBoost, the final model, adds regularization and a second-order step to the same idea and will show whether either fraud detection or severity prediction improves.</p>
+    </section>
+
+    <p>
+      <a href="https://github.com/SharonBayela/Machine_learning_project_F26.git" target="_blank" rel="noopener">
+          View the code on GitHub
+      </a>
+    </p>
   </div>
 </main>
 <footer class="site-footer">
