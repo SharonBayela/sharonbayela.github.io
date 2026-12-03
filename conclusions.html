@@ -36,10 +36,67 @@
   <div class="case-inner">
     <p class="eyebrow">Conclusions</p>
     <h2 class="page-title">Conclusions</h2>
-    <div class="placeholder">
-      <p class="eyebrow">Coming later in the semester</p>
-      <p>This tab will bring together the findings from every module &mdash; data preparation, clustering, PCA, classification, and regression &mdash; into a final set of conclusions about claim severity and frequency. Check back as each module is completed.</p>
-    </div>
+
+    <section id="short-answer" class="content-section">
+      <h3>The Short Answer</h3>
+      <p>This project set out to learn whether the cost of a health insurance claim, and how often claims happen, follow patterns that can be predicted from who the patient is and what coverage they hold. It also asked whether understanding those patterns could help insurers price coverage more fairly and spot suspicious claims earlier. The work was based on 10,000 health insurance claims, of which about 8 in every 100 turned out to be fraudulent. The answer is split in two. For the first part, the answer is mostly no: how much a claim costs and how often claims occur could not be predicted well from patient and policy details. For the second part, the answer is a clear yes: fraud follows a recognizable pattern that shows up the moment a claim is submitted. The project also uncovered something it was not looking for, which is that the price of coverage differs far more between groups than the cost of their claims does. Each of these findings is explained below in plain terms, along with its limits and what can be done with it. Together they show where data can already help an insurer today and where it cannot yet. The sections that follow describe what was found, what it means, and what can be done about it. The final section turns the findings into practical steps for insurers, employers, and patients.</p>
+    </section>
+
+    <section id="cost-and-frequency" class="content-section">
+      <h3>Cost and Frequency Tell Different Stories</h3>
+      <p>Most claims are small. The average claim was about $573, most were under $1,500, and a handful stretched past $6,000. The number of claims each provider filed, in contrast, was steady, with most providers filing between 60 and 70 each month. The two did not move together: providers who filed many claims were no more likely to file costly ones than providers who filed few. This matters because a single total hides the story, since a high bill can come from many small claims or from a few very large ones, and those call for different responses. Patient details explained very little. Age had no visible link to claim cost, and patients with chronic conditions did not have more expensive claims, which is the opposite of what most people would expect. Coverage type and state made little difference to cost either. The best attempt to predict the cost of a claim from the information available explained only about 7% of the differences between claims, which leaves the other 93% unexplained. In practical terms, knowing a patient's age, coverage, and location says very little about how costly their next claim will be.</p>
+      <figure>
+        <img src="images/conc_cost_explained.png" alt="Chart showing that only 7 percent of the differences in claim cost could be explained" style="width:60%; height:auto; display:block; margin:0 auto;">
+        <figcaption><strong>Figure: How Much of Claim Cost Can Be Explained.</strong> Even the best attempt explained only about 7% of the differences in what claims cost.</figcaption>
+      </figure>
+    </section>
+
+    <section id="premiums" class="content-section">
+      <h3>Premiums Do Not Follow Claim Costs</h3>
+      <p>A different pattern appears when claims are set beside the price of coverage. Across all five coverage types, the average claim cost between about $550 and $580, so no type of coverage produced noticeably costlier claims. The average monthly premium benchmarks, however, ranged from about $456 to $1,129. Medicaid and Medicare benchmarks were roughly two to two-and-a-half times higher than those for private, self-pay, and other coverage. The same held at the state level: claim costs hardly changed from state to state, while premium benchmarks changed a good deal more. A fair comparison requires care, since the premium figures are state-level monthly averages from public sources and a claim is a single bill, so the pattern is more meaningful than the exact ratio. Even so, the gap is too large to be explained by claim costs alone. If prices followed risk closely, they would be expected to rise and fall with the cost of claims, and here they do not. This does not prove that any group is overcharged, because premiums also reflect benefits, regulation, and the mix of patients, which this data does not show. It does show a question worth asking, which is whether current pricing reflects real claim experience.</p>
+      <figure>
+        <img src="images/conc_claims_vs_premiums.png" alt="Bar chart comparing the average claim cost and the average premium benchmark for each coverage type" style="width:100%; height:auto; display:block;">
+        <figcaption><strong>Figure: Claim Costs and Premiums by Coverage Type.</strong> The average claim is similar for every type of coverage, while the average premium benchmark is far higher for Medicaid and Medicare.</figcaption>
+      </figure>
+    </section>
+
+    <section id="fraud-signs" class="content-section">
+      <h3>Fraud Leaves Early Warning Signs</h3>
+      <p>Fraud is where the analysis found its clearest pattern. Of the 10,000 claims, 829 were fraudulent, and these averaged about $991 compared with $535 for honest ones. Three warning signs stood out, and each is known the moment a claim is received. The first is speed: every claim filed within a day of the service was fraudulent, about one in four filed within two to six days was fraudulent, and none filed after that was. The second is size: claims of $1,000 or more were fraudulent more than a quarter of the time, compared with about 3% for claims under $500. The third is the provider's volume: where a provider filed more than 100 claims in a month, nearly one in four claims was fraudulent, compared with fewer than one in ten otherwise. Fraud was no more common in one type of coverage than another, staying between 7% and 8.5% throughout. These signs are warnings and not proof, because most large claims were honest and many busy providers are simply busy. Their value is in deciding which claims deserve a second look from a person. Because the signs appear at submission, suspicious claims can be reviewed before they are paid instead of after.</p>
+      <figure>
+        <img src="images/conc_fraud_signs.png" alt="Three bar charts showing the share of claims that were fraud by filing speed, claim size, and provider volume" style="width:100%; height:auto; display:block;">
+        <figcaption><strong>Figure: Warning Signs of Fraud.</strong> The share of claims that were fraudulent rises sharply for claims filed immediately, for larger claims, and for providers with very high monthly volume. The dashed line is the overall rate of 8.3%.</figcaption>
+      </figure>
+    </section>
+
+    <section id="screening" class="content-section">
+      <h3>Choosing How Hard to Screen</h3>
+      <p>Several different automatic screening tools were tried on the same set of 2,000 claims, 166 of which were fraudulent. All of them found fraud far better than chance, and the more advanced ones were somewhat better at telling fraud from honest claims. What differed most was the trade-off each one made. The broad tools sent around 400 to 460 claims for review and caught nearly all of the fraud, between 156 and 163 of the 166 cases. The cost was a large number of false alarms, since roughly six in ten of the claims they flagged were honest. The targeted tools sent only about 135 to 145 claims for review, and about three in four of those were fraudulent. The cost there was missed fraud, since they caught roughly two-thirds of the cases and let close to 60 slip through. Neither approach is better in every situation. Broad screening suits a setting where missing fraud is costly and reviewers have time, while targeted screening suits a setting where reviewer time is scarce and honest customers should be disturbed as little as possible. The simple warning signs described above did most of the work in every tool, which suggests that careful attention to timing, size, and provider volume matters more than technical sophistication.</p>
+      <figure>
+        <img src="images/conc_screening_tradeoff.png" alt="Stacked bar chart comparing broad and targeted screening in fraud caught and honest claims flagged" style="width:100%; height:auto; display:block;">
+        <figcaption><strong>Figure: The Screening Trade-Off.</strong> Broad screening catches almost every fraudulent claim but sends many honest claims for review. Targeted screening sends far fewer honest claims but misses more fraud.</figcaption>
+      </figure>
+    </section>
+
+    <section id="limits" class="content-section">
+      <h3>What to Keep in Mind</h3>
+      <p>Several limits should be kept in mind before acting on these findings. The patterns in the data are unusually clean, with one warning sign separating fraud from honest claims almost perfectly, which suggests the claims may have been artificially generated and that real-world fraud would be harder to spot. Only 166 fraudulent claims were available for the final check, so small differences between the screening tools should not be treated as reliable. Claim frequency could only be measured at the provider level, since the data has no history of how often each patient files, so what drives frequency could not be properly tested. The premium figures are averages by state and coverage type and not what any individual actually paid. All of the patterns are associations: they show what tends to go together, not what causes what. The finding that chronic conditions did not raise claim costs is surprising and is another reason for caution about how closely the data mirrors reality. Claim cost was explained so poorly that the project could not show that these details would improve pricing for individuals. A claim flagged by any of these tools is a reason for review, not a finding of wrongdoing. These limits do not undo the findings, but they call for testing on real claims before decisions are built on them.</p>
+    </section>
+
+    <section id="next-steps" class="content-section">
+      <h3>What to Do Next</h3>
+      <p>The findings point to several practical steps. Insurers can start using timing, claim size, and provider volume as early warning signs at the moment a claim arrives, since all three are already on hand. Flagged claims should go to a trained reviewer and not be denied automatically, so that honest patients and providers are not penalized for fitting a pattern. The strength of the screening should match the cost of the two kinds of mistakes: a broad net where missed fraud is expensive, a narrow one where review time is limited, or both in sequence. Insurers and regulators should compare premium differences across coverage types with actual claim experience, because the gap seen here is not explained by claim costs. Individual prices should not be set from age, coverage type, or location alone, since these told very little about cost and could treat people unfairly. Better information is the most valuable next step, including patient-level claim histories, the premiums actually charged, and real instead of artificially generated claims. The screening tools should also be re-checked regularly, because people who commit fraud change their behavior once patterns become known. Employers and patients, who ultimately share the cost of improper claims through higher premiums, can ask insurers how fraud is detected and how prices are set. In short, the data can already help protect honest policyholders from the cost of fraud, but it cannot yet justify pricing individuals by their claim patterns, and that is where further work should focus.</p>
+      <figure>
+        <img src="images/intro_stakeholders.png" alt="Diagram of the groups that depend on a health insurer's ability to predict and manage claim costs" style="width:100%; height:auto; display:block;">
+        <figcaption><strong>Figure: Who Is Affected.</strong> Patients, employers, providers, and insurers all share the benefits of better claim screening and the costs of improper claims.</figcaption>
+      </figure>
+    </section>
+
+    <p>
+      <a href="https://github.com/SharonBayela/Machine_learning_project_F26.git" target="_blank" rel="noopener">
+          View the code on GitHub
+      </a>
+    </p>
   </div>
 </main>
 <footer class="site-footer">
