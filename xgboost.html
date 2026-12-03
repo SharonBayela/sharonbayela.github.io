@@ -18,7 +18,7 @@
   </div>
   <nav class="tabs-wrap" aria-label="Project sections">
     <ul class="tabs">
-     <li><a href="index.html">Introduction</a></li>
+      <li><a href="index.html">Introduction</a></li>
       <li><a href="dataprep_eda.html">Data Preparation and EDA</a></li>
       <li><a href="clustering.html">Clustering</a></li>
       <li><a href="pca.html">Principal Component Analysis</a></li>
@@ -35,11 +35,250 @@
 <main id="main" class="case-file">
   <div class="case-inner">
     <p class="eyebrow">XG Boost</p>
-    <h2 class="page-title">XG Boost</h2>
-    <div class="placeholder">
-      <p class="eyebrow">Coming in a later module</p>
-      <p>This tab will model claim frequency and severity directly, using XGBoost methods to quantify how strongly each risk factor relates to cost and rate of claims.</p>
-    </div>
+    <h2 class="page-title">XGBoost</h2>
+
+    <!-- OVERVIEW -->
+    <section id="overview" class="content-section">
+      <h3>Overview</h3>
+
+      <p>XGBoost (Extreme Gradient Boosting) is gradient boosting with several additions that make it more careful and faster. It still builds a model as a running sum of small trees, each fit to correct what the model so far gets wrong, but it changes how each tree is built and how many trees are kept.</p>
+
+      <p>The first addition is a <strong>regularized objective</strong>. Ordinary gradient boosting only minimizes the training loss. XGBoost minimizes <strong>Objective = &Sigma; loss + &Sigma; (&gamma;T + &frac12;&lambda; &Sigma; w<sub>j</sub><sup>2</sup>)</strong>, where the extra term penalizes each tree. T is the number of leaves, so &gamma; is a charge for every leaf added, and w<sub>j</sub> are the leaf weights (the values a leaf adds to the prediction), so &lambda; is a penalty on large leaf weights. Together they favor small trees with modest corrections and make the model less likely to chase noise.</p>
+
+      <figure>
+        <img src="images/xgb_objective.png" alt="Diagram of the XGBoost regularized objective" style="width:100%; height:auto; display:block;">
+        <figcaption><strong>Figure: The XGBoost Objective.</strong> Training loss plus a penalty on the number of leaves (&gamma;) and a penalty on large leaf weights (&lambda;).</figcaption>
+      </figure>
+
+      <p>The second addition is a <strong>second-order step</strong>. For each claim XGBoost uses both the gradient g and the curvature h of the loss (for log-loss, g = p &minus; y and h = p(1 &minus; p), where p is the predicted fraud probability). With G and H as the sums of g and h over the claims in a leaf, the best leaf weight is <strong>w* = &minus;G / (H + &lambda;)</strong>, and a split is worth making only if its gain, <strong>&frac12;[G<sub>L</sub><sup>2</sup>/(H<sub>L</sub>+&lambda;) + G<sub>R</sub><sup>2</sup>/(H<sub>R</sub>+&lambda;) &minus; (G<sub>L</sub>+G<sub>R</sub>)<sup>2</sup>/(H<sub>L</sub>+H<sub>R</sub>+&lambda;)</strong>], exceeds &gamma;. A larger &lambda; therefore shrinks every leaf's step, and a larger &gamma; prunes splits that do not improve the model enough.</p>
+
+      <figure>
+        <img src="images/xgb_regularization.png" alt="Effect of lambda on leaf weight and gamma on split pruning" style="width:100%; height:auto; display:block;">
+        <figcaption><strong>Figure: What &lambda; and &gamma; Do.</strong> Left: the leaf weight of an example leaf shrinks as &lambda; grows. Right: the gain of every split in the first 50 trees of this project's model. Splits whose gain falls below the &gamma; line would be removed.</figcaption>
+      </figure>
+
+      <p>The third addition is <strong>early stopping</strong>. A validation set is held out, the model is scored on it after every tree, and training stops once the validation log-loss has not improved for a set number of rounds (the patience, here 30). The model is then cut back to the best round. This is needed because training loss keeps falling as trees are added, while validation loss eventually rises as the model fits noise. XGBoost also supports row and column subsampling, handles missing values directly, and uses fast histogram-based splitting, which makes it quick on large tables.</p>
+
+      <figure>
+        <img src="images/xgb_early_stopping.png" alt="Training and validation log-loss with the early stopping round marked" style="width:100%; height:auto; display:block;">
+        <figcaption><strong>Figure: Early Stopping.</strong> Training log-loss keeps falling, while validation log-loss flattens and then drifts up. Training stops after 30 rounds without improvement, and the model at the best round is kept.</figcaption>
+      </figure>
+    </section>
+
+    <!-- DATA PREP -->
+    <section id="data-prep" class="content-section">
+      <h3>Data Prep</h3>
+
+      <p>Supervised models learn from rows whose correct answers are known. The data is the same health insurance claims dataset as the earlier tabs (10,000 claims and 23 variables), and the model predicts the label <code>Is_Fraud</code> (0 legitimate, 1 fraudulent). There are 9,171 legitimate claims (91.71%) and 829 fraudulent claims (8.29%).</p>
+
+      <p>Link to the labeled sample data (CSV): <a href="data/xgb_prepared_data.csv" download>xgb_prepared_data.csv</a></p>
+
+      <figure>
+        <img src="images/xgb_data_sample.png" alt="Sample of the labeled claims data" style="width:100%; height:auto; display:block;">
+        <figcaption><strong>Figure: Labeled Claims Data Sample.</strong> A few rows of the data. <code>Is_Fraud</code> is the class label. Only a subset of columns is shown.</figcaption>
+      </figure>
+
+      <p>The model uses the same 14 predictors as the other fraud models. The numeric ones are <code>Claim_Amount</code>, <code>Patient_Age</code>, <code>No_of_Claims_Provider</code>, <code>Service_Claim_days</code>, <code>Length_of_Stay</code>, <code>Prior_Visits_12m</code>, and <code>Chronic_Condition_Flag</code>, and the categorical ones are <code>Insurance_Type</code>, <code>Patient_Gender</code>, <code>Provider_Specialty</code>, <code>Visit_Type</code>, <code>State</code>, <code>Diagnosis_Code</code>, and <code>Procedure_Code</code>. <code>Approved_Amount</code>, <code>Premiums</code>, and <code>Claim_Status</code> were excluded because they come from the claim amount.</p>
+
+      <h4>Converting Categorical Columns to Numbers</h4>
+
+      <p>XGBoost needs numeric inputs, so each of the seven categorical columns was one-hot encoded into 0/1 columns, one per category. This gives 51 numeric features in total. The numeric columns were left unchanged, since trees do not need scaling. The encoded columns were defined from the training set and the testing set was aligned to them.</p>
+
+      <figure>
+        <table class="cluster-table">
+          <caption>One-Hot Encoding of Insurance_Type (First Three Training Claims)</caption>
+          <thead>
+            <tr>
+              <th rowspan="2">Row</th>
+              <th rowspan="2">Before</th>
+              <th colspan="5">After: Insurance_Type_ columns</th>
+            </tr>
+            <tr>
+              <th>Medicaid</th><th>Medicare</th><th>Other</th><th>Private</th><th>Self-Pay</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>9326</td><td>Medicaid</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+            <tr><td>5375</td><td>Private</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+            <tr><td>1146</td><td>Self-Pay</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+          </tbody>
+        </table>
+        <figcaption><strong>Table: One-Hot Encoding Example.</strong> Each claim has a 1 in the column matching its insurance type and 0 in the other four.</figcaption>
+      </figure>
+
+      <figure>
+        <img src="images/xgb_encoded_sample.png" alt="Sample of the one-hot encoded data" style="width:100%; height:auto; display:block;">
+        <figcaption><strong>Figure: Data After One-Hot Encoding.</strong> A few of the 51 numeric columns the model receives.</figcaption>
+      </figure>
+
+      <h4>Training, Validation, and Testing Sets</h4>
+
+      <p>The data was split 80/20 with <code>train_test_split</code> and <code>random_state=42</code>, stratified on <code>Is_Fraud</code>. This is the same split used for every model on this site, so the results are directly comparable. Early stopping needs a validation set, so a quarter of the training set (2,000 claims) was held out for that purpose, and the remaining 6,000 claims were used to fit the trees during tuning. The testing set was not touched until the final model was chosen.</p>
+
+      <figure>
+        <table class="cluster-table">
+          <caption>Training and Testing Split</caption>
+          <thead><tr><th>Dataset</th><th>Observations</th><th>Legitimate</th><th>Fraudulent</th><th>Encoded Features</th></tr></thead>
+          <tbody>
+            <tr><td>Training</td><td>8,000</td><td>7,337</td><td>663</td><td>51</td></tr>
+            <tr><td>Testing</td><td>2,000</td><td>1,834</td><td>166</td><td>51</td></tr>
+          </tbody>
+        </table>
+        <figcaption><strong>Table: Training and Testing Split.</strong> About 8.3% of claims are fraudulent in both sets. Within the training set, 6,000 claims fit the trees and 2,000 form the validation set.</figcaption>
+      </figure>
+
+      <figure>
+        <img src="images/xgb_train_test_split.png" alt="80 percent training and 20 percent testing split" style="width:100%; height:auto; display:block;">
+        <figcaption><strong>Figure: 80/20 Split.</strong></figcaption>
+      </figure>
+
+      <figure>
+        <img src="images/xgb_train_sample.png" alt="Sample of the training set" style="width:100%; height:auto; display:block;">
+        <img src="images/xgb_test_sample.png" alt="Sample of the testing set" style="width:100%; height:auto; display:block; margin-top:1rem;">
+        <figcaption><strong>Figure: Training and Testing Samples.</strong> The first rows of each set.</figcaption>
+      </figure>
+
+      <p>The training and testing sets must be disjoint, so that no claim appears in both. Otherwise the test would measure memory, not prediction, and the scores would be too optimistic. The code confirms that 0 rows are shared.</p>
+    </section>
+
+    <!-- RESULTS -->
+    <section id="results" class="content-section">
+      <h3>Results</h3>
+
+      <h4>Tuning the Settings</h4>
+
+      <p>Tuning ran in two stages, each with early stopping on the validation set (up to 1,000 trees, patience 30). Stage 1 tried three learning rates and four tree depths. Stage 2 took the best of those and tried three values each of &gamma; and &lambda;. Models were compared by validation log-loss.</p>
+
+      <figure>
+        <table class="cluster-table">
+          <caption>Stage 1: Learning Rate and Tree Depth</caption>
+          <thead><tr><th>Learning Rate</th><th>Depth</th><th>Best Round</th><th>Validation Log-Loss</th><th>Validation Accuracy</th></tr></thead>
+          <tbody>
+            <tr><td><strong>0.05</strong></td><td><strong>2</strong></td><td><strong>193</strong></td><td><strong>0.1099</strong></td><td><strong>0.9525</strong></td></tr>
+            <tr><td>0.05</td><td>3</td><td>111</td><td>0.1103</td><td>0.9525</td></tr>
+            <tr><td>0.05</td><td>4</td><td>99</td><td>0.1119</td><td>0.9515</td></tr>
+            <tr><td>0.05</td><td>6</td><td>98</td><td>0.1185</td><td>0.9515</td></tr>
+            <tr><td>0.10</td><td>2</td><td>75</td><td>0.1099</td><td>0.9530</td></tr>
+            <tr><td>0.10</td><td>3</td><td>57</td><td>0.1104</td><td>0.9535</td></tr>
+            <tr><td>0.10</td><td>4</td><td>55</td><td>0.1123</td><td>0.9515</td></tr>
+            <tr><td>0.10</td><td>6</td><td>55</td><td>0.1179</td><td>0.9520</td></tr>
+            <tr><td>0.30</td><td>2</td><td>28</td><td>0.1099</td><td>0.9520</td></tr>
+            <tr><td>0.30</td><td>3</td><td>18</td><td>0.1113</td><td>0.9535</td></tr>
+            <tr><td>0.30</td><td>4</td><td>17</td><td>0.1129</td><td>0.9525</td></tr>
+            <tr><td>0.30</td><td>6</td><td>14</td><td>0.1204</td><td>0.9500</td></tr>
+          </tbody>
+        </table>
+        <figcaption><strong>Table: Stage 1 Tuning.</strong> The chosen setting (bold) is a learning rate of 0.05 with depth-2 trees. Depth 2 gave the same log-loss at all three learning rates (0.1099), and smaller learning rates need more trees. Deeper trees were worse, and depth 6 was the worst.</figcaption>
+      </figure>
+
+      <figure>
+        <table class="cluster-table">
+          <caption>Stage 2: Regularization (Learning Rate 0.05, Depth 2)</caption>
+          <thead><tr><th>&gamma;</th><th>&lambda;</th><th>Best Round</th><th>Validation Log-Loss</th><th>Validation Accuracy</th></tr></thead>
+          <tbody>
+            <tr><td><strong>0</strong></td><td><strong>1</strong></td><td><strong>193</strong></td><td><strong>0.1099</strong></td><td><strong>0.9525</strong></td></tr>
+            <tr><td>0</td><td>5</td><td>204</td><td>0.1105</td><td>0.9530</td></tr>
+            <tr><td>0</td><td>20</td><td>282</td><td>0.1115</td><td>0.9525</td></tr>
+            <tr><td>1</td><td>1</td><td>193</td><td>0.1099</td><td>0.9525</td></tr>
+            <tr><td>1</td><td>5</td><td>206</td><td>0.1104</td><td>0.9530</td></tr>
+            <tr><td>1</td><td>20</td><td>298</td><td>0.1114</td><td>0.9520</td></tr>
+            <tr><td>5</td><td>1</td><td>312</td><td>0.1108</td><td>0.9530</td></tr>
+            <tr><td>5</td><td>5</td><td>269</td><td>0.1119</td><td>0.9530</td></tr>
+            <tr><td>5</td><td>20</td><td>165</td><td>0.1139</td><td>0.9530</td></tr>
+          </tbody>
+        </table>
+        <figcaption><strong>Table: Stage 2 Tuning.</strong> Stronger regularization did not improve validation log-loss, so the defaults (&gamma; = 0, &lambda; = 1) were kept. &gamma; = 1 changed nothing, because almost every split has a gain far above 1.</figcaption>
+      </figure>
+
+      <figure>
+        <img src="images/xgb_validation_curve.png" alt="Validation accuracy as trees are added for different depths, learning rates, and regularization settings" style="width:100%; height:auto; display:block;">
+        <figcaption><strong>Figure: Validation Accuracy as Trees Are Added.</strong> Circles mark the round with the lowest validation log-loss, where early stopping keeps the model. Accuracy rises quickly, then plateaus near 0.953 whatever the setting. Higher learning rates reach the plateau in fewer trees, and depth-6 trees are slightly worse and noisier.</figcaption>
+      </figure>
+
+      <h4>Final XGBoost Model (Learning Rate 0.05, Depth 2, 193 Trees)</h4>
+
+      <p>The chosen settings were refit on the full training set with 193 trees, the number found by early stopping, and the model was scored once on the 2,000 test claims.</p>
+
+      <figure>
+        <table class="cluster-table">
+          <caption>XGBoost Performance on the Test Set</caption>
+          <thead><tr><th>Metric</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td>Accuracy</td><td>95.40%</td></tr>
+            <tr><td>ROC-AUC</td><td>0.972</td></tr>
+            <tr><td>PR-AUC (baseline 0.083)</td><td>0.805</td></tr>
+            <tr><td>Fraud Precision</td><td>75.34%</td></tr>
+            <tr><td>Fraud Recall</td><td>66.27%</td></tr>
+            <tr><td>Fraud F1-Score</td><td>0.705</td></tr>
+            <tr><td>Specificity (Legitimate Recall)</td><td>98.04%</td></tr>
+            <tr><td>False Positives</td><td>36</td></tr>
+            <tr><td>False Negatives</td><td>56</td></tr>
+          </tbody>
+        </table>
+        <figcaption><strong>Table: XGBoost Performance on the Test Set.</strong></figcaption>
+      </figure>
+
+      <figure>
+        <table class="cluster-table">
+          <caption>XGBoost Confusion Matrix (Test Set, n = 2,000)</caption>
+          <thead><tr><th></th><th>Predicted Legitimate</th><th>Predicted Fraud</th><th>Total</th></tr></thead>
+          <tbody>
+            <tr><td>Actual Legitimate</td><td>1,798</td><td>36</td><td>1,834</td></tr>
+            <tr><td>Actual Fraud</td><td>56</td><td>110</td><td>166</td></tr>
+          </tbody>
+        </table>
+        <figcaption><strong>Table: Confusion Matrix.</strong> 110 of 166 fraudulent claims were caught, with 36 false alarms.</figcaption>
+      </figure>
+
+      <figure>
+        <img src="images/xgb_confusion_matrix.png" alt="XGBoost confusion matrix, counts and normalized by true class" style="width:100%; height:auto; display:block;">
+        <figcaption><strong>Figure: Confusion Matrix.</strong> Counts (left) and share of each true class (right): 98% of legitimate and 66% of fraudulent claims were classified correctly.</figcaption>
+      </figure>
+
+      <p>Accuracy (95.40%) beats the 91.70% of labeling every claim legitimate. Of the 146 claims flagged, 75.34% were fraudulent, about 9 times the base rate. The cost is recall: 56 fraudulent claims were missed.</p>
+
+      <figure>
+        <img src="images/xgb_importance.png" alt="XGBoost feature importance" style="width:100%; height:auto; display:block;">
+        <figcaption><strong>Figure: Feature Importance.</strong> Importance is each feature's share of the total gain. <code>Service_Claim_days</code> supplies about 58%, <code>Claim_Amount</code> 17%, and <code>No_of_Claims_Provider</code> 8%. The rest are small (each under 3%), so importance is spread more widely than in the other boosting models. Importance is descriptive, not causal.</figcaption>
+      </figure>
+
+      <h4>Comparison of All Supervised Models</h4>
+
+      <figure>
+        <table class="cluster-table">
+          <caption>All Supervised Models on the Same Test Set (n = 2,000; 166 Fraudulent)</caption>
+          <thead><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>ROC-AUC</th><th>PR-AUC</th><th>False Positives</th><th>False Negatives</th></tr></thead>
+          <tbody>
+            <tr><td>Naive Bayes</td><td>85.10%</td><td>35.60%</td><td><strong>98.20%</strong></td><td>0.962</td><td>0.682</td><td>295</td><td><strong>3</strong></td></tr>
+            <tr><td>Decision Tree</td><td>87.35%</td><td>39.10%</td><td>93.98%</td><td>0.966</td><td>0.761</td><td>243</td><td>10</td></tr>
+            <tr><td>Logistic Regression</td><td>86.40%</td><td>37.38%</td><td>94.58%</td><td>0.960</td><td>0.707</td><td>263</td><td>9</td></tr>
+            <tr><td>AdaBoost</td><td><strong>95.60%</strong></td><td><strong>79.10%</strong></td><td>63.86%</td><td><strong>0.973</strong></td><td>0.803</td><td><strong>28</strong></td><td>60</td></tr>
+            <tr><td>Gradient Boosting</td><td>95.35%</td><td>75.52%</td><td>65.06%</td><td>0.971</td><td>0.802</td><td>35</td><td>58</td></tr>
+            <tr><td>XGBoost</td><td>95.40%</td><td>75.34%</td><td>66.27%</td><td>0.972</td><td><strong>0.805</strong></td><td>36</td><td>56</td></tr>
+          </tbody>
+        </table>
+        <figcaption><strong>Table: Model Comparison.</strong> Bold marks the best value in each column. All models use the same 80/20 split and the same 14 predictors.</figcaption>
+      </figure>
+
+      <p>The three boosting models did best overall and are effectively tied: accuracy 95.35% to 95.60% and PR-AUC 0.802 to 0.805. XGBoost has the highest PR-AUC, by only 0.002 over AdaBoost, and AdaBoost has the highest accuracy, by 0.2 points over XGBoost. With only 166 fraudulent test claims, gaps this small are within noise. Against the best single model, the decision tree, XGBoost's accuracy is about 8 points higher (95.40% versus 87.35%), its precision is about double (75.3% versus 39.1%), and its PR-AUC is 0.044 higher. The single models are better at recall, since Naive Bayes caught 163 of 166 fraudulent claims against 110 for XGBoost, so the right model depends on whether false alarms or missed fraud cost more.</p>
+    </section>
+
+    <!-- CONCLUSIONS -->
+    <section id="conclusions" class="content-section">
+      <h3>Conclusions</h3>
+
+      <p>XGBoost detects fraud well. It reached 95.4% accuracy, an ROC-AUC of 0.972, and the highest PR-AUC of any model (0.805), and 75.3% of the claims it flagged were fraudulent. Its added features did not change the outcome on this dataset: the regularization penalties were not needed (the defaults won), and early stopping kept 193 of the 223 trees it trained. The problem is simple enough, with one dominant signal, that shallow trees already capture it, and XGBoost performed the same as AdaBoost and gradient boosting.</p>
+
+      <p>Across all six models, the main lesson is the trade-off between precision and recall. The boosting models are far more precise and accurate (about 75% to 79% precision, against 36% to 39% for the single models), so reviewers would spend much less time on false alarms. The single models catch more fraud (94% to 98% recall, against 64% to 66%), at the price of many more false alarms. The drivers are consistent in every model: claims filed soon after service (<code>Service_Claim_days</code>, 58% of the importance here), for larger amounts (<code>Claim_Amount</code>, 17%), by high-volume providers (<code>No_of_Claims_Provider</code>, 8%). All three are known when a claim is submitted, which supports early fraud screening. Claim cost and frequency, the other parts of the project question, remained hard to predict from these characteristics.</p>
+
+      <p>Limits: the test set has only 166 fraudulent claims, so the differences between the boosting models are not reliable. Tuning used a single validation split, several settings tied, and a fixed 0.5 cutoff was used, so a lower cutoff would trade precision for recall in any model. The very clean patterns also suggest that the data may be synthetic and that real claims could be harder to separate. For practical use, the boosting models are the better choice when reviewer time is limited, and a simpler model such as Naive Bayes or the decision tree is better when missing fraud costs more than investigating false alarms.</p>
+    </section>
+
+    <p>
+      <a href="https://github.com/SharonBayela/Machine_learning_project_F26.git" target="_blank" rel="noopener">
+          View the code on GitHub
+      </a>
+    </p>
   </div>
 </main>
 <footer class="site-footer">
