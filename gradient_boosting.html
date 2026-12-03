@@ -269,15 +269,15 @@
       </figure>
     </section>
 
-    <!-- CONCLUSIONS -->
+     <!-- CONCLUSIONS -->
     <section id="conclusions" class="content-section">
       <h3>Conclusions</h3>
 
-      <p>Gradient boosting detects fraud well. It reached 95.35% accuracy, an ROC-AUC of 0.971, and a PR-AUC of 0.802. Of the claims it flagged, 75.5% were fraudulent, and it caught 108 of 166 fraudulent claims. It performed about the same as AdaBoost, so for this dataset the choice between the two boosting methods makes little difference. Both are far more precise than the decision tree (39%), which means reviewers spend much less time on false alarms.</p>
+      <p>Gradient boosting detected fraud well, with 95.35% accuracy, an ROC-AUC of 0.971, and a PR-AUC of 0.802. Of the claims it flagged, 75.5% were fraudulent, and it caught 108 of 166 fraudulent claims. It performed about the same as AdaBoost and was far more precise than the decision tree (39%), so reviewers spend much less time on false alarms.</p>
 
-      <p>The drivers of fraud are consistent across every model: <code>Service_Claim_days</code> supplies about 79% of the importance and <code>Claim_Amount</code> another 18%. Claims filed soon after service, for larger amounts, are the ones most likely to be fraudulent, and both are known at submission, which supports early detection. Claim cost is still hard to predict. Gradient boosting improved on linear regression (R&sup2; 0.071 vs 0.024), but over 90% of the variation in claim amount remains unexplained, and the same timing variable dominates again. Characteristics alone give only a weak basis for pricing severity.</p>
+      <p>The drivers match every earlier model: <code>Service_Claim_days</code> supplies about 79% of the importance and <code>Claim_Amount</code> another 18%. Both are known at submission, which supports early fraud detection. Claim cost is still hard to predict. Gradient boosting improved on linear regression (R&sup2; 0.071 vs 0.024), but over 90% of the variation in claim amount remains unexplained, so claim characteristics alone give only a weak basis for pricing severity.</p>
 
-      <p>Limits: the test set has only 166 fraudulent claims, so small differences between models are not reliable. Several settings tied in cross-validation, and a fixed 0.5 cutoff was used. The clean patterns also suggest that the data may be synthetic. XGBoost, the final model, adds regularization and a second-order step to the same idea and will show whether either fraud detection or severity prediction improves.</p>
+      <p>Limits: the test set has only 166 fraudulent claims, several settings tied in tuning, a fixed 0.5 cutoff was used, and the clean patterns suggest the data may be synthetic. XGBoost will show whether added regularization changes any of this.</p>
     </section>
 
     <p>
