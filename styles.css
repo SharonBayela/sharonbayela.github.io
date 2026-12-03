@@ -1,4 +1,3 @@
-
 /* =========================================================
    Claim File — shared stylesheet
    Design language: an insurance claims ledger / case folder.
@@ -9,6 +8,7 @@
 :root {
   --ink: #36241a;
   --ink-2: #46311f;
+  --ink-hover: #57402b;
   --paper: #f0e4d3;
   --paper-dim: #e2d2b8;
   --line: rgba(54, 36, 26, 0.16);
@@ -170,7 +170,7 @@ a {
 
 .tabs a:hover {
   color: var(--ink-text);
-  background: #232a35;
+  background: var(--ink-hover);
 }
 
 .tabs a:focus-visible {
@@ -319,7 +319,10 @@ a {
 
 
 /* =========================================================
-   UPDATED: Research questions and answers
+   Research questions and answers
+   Each <li> holds one <div class="qa-item"> that contains
+   the question, the answer, and the source line, stacked
+   vertically at full width.
    ========================================================= */
 
 .questions {
@@ -358,7 +361,21 @@ a {
 }
 
 
-/* All question and answer content uses the wider area. */
+/* Wrapper that keeps title, answer and source stacked. */
+
+.questions .qa-item {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.questions .qa-item > :last-child {
+  margin-bottom: 0;
+}
+
+
+/* All direct content uses the full available width. */
 
 .questions > li > * {
   min-width: 0;
@@ -383,8 +400,12 @@ a {
   line-height: 1.65;
 }
 
+.questions .question-title strong {
+  font-weight: 600;
+}
 
-/* Answer paragraphs */
+
+/* Paragraphs inside a question entry */
 
 .questions > li p {
   display: block;
@@ -400,6 +421,9 @@ a {
   word-break: normal;
   overflow-wrap: break-word;
 }
+
+
+/* Answer */
 
 .questions .answer,
 .questions .question-answer,
@@ -418,13 +442,14 @@ a {
 }
 
 
-/* Supporting analysis and references */
+/* Supporting analysis links */
 
 .questions .sources,
 .questions .question-source,
 .questions .qa-source,
 .questions .where-to-find {
   display: block;
+  width: 100%;
   margin: 0.8rem 0 0;
   font-size: 0.88rem;
   line-height: 1.65;
@@ -515,6 +540,12 @@ a {
   padding: 0;
 }
 
+.figure-placeholder img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
 .figure-box {
   background: var(--paper-dim);
   border: 1px dashed var(--paper-text-dim);
@@ -545,6 +576,12 @@ a {
   color: var(--paper-text);
   font-size: 0.95rem;
   line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.references a {
+  color: var(--severity);
+  overflow-wrap: anywhere;
 }
 
 
