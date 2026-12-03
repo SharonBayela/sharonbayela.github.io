@@ -2355,126 +2355,16 @@
       <!-- XGBOOST CONCLUSIONS                            -->
       <!-- ============================================== -->
 
-      <section id="conclusions" class="content-section">
+         <!-- CONCLUSIONS -->
+    <section id="conclusions" class="content-section">
+      <h3>Conclusions</h3>
 
-        <h3>Conclusions</h3>
+      <p>XGBoost detected fraud well, with 95.4% accuracy, an ROC-AUC of 0.972, and the highest PR-AUC of any model (0.805). Of the claims it flagged, 75.3% were fraudulent. Its added features made no difference on this dataset: the default penalties won tuning, and early stopping kept 193 of the 223 trees trained. One dominant signal means shallow trees already capture the pattern, so it performed the same as AdaBoost and gradient boosting.</p>
 
-        <p>
-          XGBoost achieved strong fraud detection
-          performance, with a test accuracy of
-          95.40%, an ROC-AUC of 0.972, and an
-          average precision of 0.805.
-          The model correctly identified 110 of
-          the 166 fraudulent test claims while
-          incorrectly flagging 36 legitimate claims.
-          Approximately 75.34% of the claims flagged
-          by the model were actually fraudulent.
-          The final model used 193 trees, selected
-          through early stopping on a separate
-          validation dataset.
-        </p>
+      <p>Across all six models the main lesson is the trade-off between precision and recall. The boosting models were far more precise (75% to 79%, against 36% to 39% for the single models) but caught fewer fraudulent claims (64% to 66%, against 94% to 98%). The drivers were consistent: <code>Service_Claim_days</code> (58% of the importance here), <code>Claim_Amount</code> (17%), and <code>No_of_Claims_Provider</code> (8%), all known at submission. Boosting suits limited reviewer time, while a simpler model suits cases where missing fraud costs more. Claim cost and frequency remained hard to predict from these characteristics.</p>
 
-        <p>
-          The hyperparameter tuning results showed
-          that shallow trees performed better than
-          deeper trees for the configurations
-          investigated. The learning rate of 0.05
-          produced the lowest validation log-loss
-          among the tested learning rates.
-          Using unrounded validation scores confirmed
-          the selected configuration without changing
-          the final test results.
-          Increasing the regularization penalties
-          beyond the selected settings did not improve
-          validation performance. However, the selected
-          model retained an L2 regularization penalty
-          of &lambda; = 1. Early stopping and maximum
-          tree depth also contributed to controlling
-          model complexity.
-        </p>
-
-        <p>
-          Across the seven classification models,
-          XGBoost achieved the highest reported
-          average precision, while AdaBoost achieved
-          the highest accuracy, precision, and ROC-AUC.
-          Both Naive Bayes models achieved the highest
-          recall, identifying 163 of the 166 fraudulent
-          claims. These findings demonstrate that no
-          single model achieved the best performance
-          across every evaluation measure.
-          The appropriate approach depends on the
-          relative consequences of missed fraud and
-          unnecessary investigations.
-        </p>
-
-        <p>
-          The most influential predictors were
-          <code>Service_Claim_days</code>,
-          <code>Claim_Amount</code>, and
-          <code>No_of_Claims_Provider</code>.
-          These characteristics may help insurance
-          companies prioritize suspicious claims
-          for further investigation. Nevertheless,
-          their predictive importance does not
-          establish that they cause fraudulent
-          behavior. A suspicious prediction should
-          support human review rather than
-          automatically determine whether a
-          claim is accepted or rejected.
-        </p>
-
-        <p>
-          Regarding the main research question,
-          XGBoost contributes to insurance risk
-          assessment through fraud detection rather
-          than directly predicting claim frequency
-          or severity. The severity analysis provides
-          a more direct assessment of claim cost
-          prediction. Gradient Boosting Regressor
-          improved upon Linear Regression, but
-          its limited explained variation demonstrates
-          the need for additional medical, financial,
-          and policyholder information.
-          Reliable frequency estimation would also
-          require appropriate historical claim counts
-          and exposure information.
-        </p>
-
-        <p>
-          The findings are limited by the relatively
-          small number of fraudulent test claims,
-          the use of a single validation split for
-          XGBoost, and the fixed classification
-          threshold of 0.5. The differences in
-          preprocessing across the supervised models
-          should also be considered. Although the
-          classification notebooks followed the same
-          splitting procedure, identical test row
-          indices have not been independently verified.
-          Consequently, the results should be
-          interpreted as evidence from this dataset
-          rather than proof of performance across
-          all insurance populations.
-        </p>
-
-        <p>
-          Future research should evaluate the models
-          using independently collected insurance
-          claims, investigate the financial consequences
-          of missed fraud and unnecessary investigations,
-          and incorporate more detailed information
-          for claim frequency and severity prediction.
-          Additional evaluation should also examine
-          whether predictions remain reliable and
-          fair across different patient groups.
-          Such improvements would provide a stronger
-          foundation for developing a reliable and
-          fair risk-based insurance pricing framework.
-        </p>
-
-      </section>
-
+      <p>Limits: the test set has only 166 fraudulent claims, so differences between the boosting models are not reliable. Tuning used a single validation split with tied settings and a fixed 0.5 cutoff, and the clean patterns suggest the data may be synthetic.</p>
+    </section>
 
       <!-- ============================================== -->
       <!-- GITHUB LINK                                    -->
