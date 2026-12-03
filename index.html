@@ -88,7 +88,7 @@
       <!-- INTRODUCTION                                  -->
       <!-- ============================================= -->
 
-      <h3 class="section-heading">Introduction</h3>
+            <h3 class="section-heading">Introduction</h3>
 
       <div class="prose">
 
@@ -165,10 +165,7 @@
           second study reinforces a point directly relevant to
           health claims: not every claim carries the same risk
           of becoming expensive, and some of that risk is visible
-          in information the insurer already holds. This project
-          explores how claim frequency, claim severity, and fraud
-          detection can be considered within a common framework
-          to support better insurance decisions.
+          in information the insurer already holds.
         </p>
 
       </div>
@@ -217,18 +214,12 @@
           like. Once that baseline is clear, claims that sit far
           outside it can be reviewed more closely by a person,
           rather than being approved automatically or rejected
-          unfairly. Research on motor injury claims shows that
-          some of this signal already exists in routine claim
-          information, since features like the type of claim
-          and the length of a waiting period were closely tied
-          to whether a claim became unusually expensive
-          (Brati, Braimllari, &amp; Gje&ccedil;i, 2025).
-          Treating cost, frequency, and suspicious activity as
-          connected questions, instead of three separate ones,
-          gives insurers a fuller picture of risk. It also
-          protects patients, because a fair review process helps
-          make sure that genuine claims are paid promptly while
-          suspicious claims receive appropriate investigation.
+          unfairly. Treating cost, frequency, and suspicious
+          activity as connected questions, instead of three
+          separate ones, gives insurers a fuller picture of risk.
+          It also protects patients, because a fair review process
+          helps make sure that genuine claims are paid promptly
+          while suspicious claims receive appropriate investigation.
         </p>
 
       </div>
@@ -251,10 +242,6 @@
 
       </figure>
 
-
-      <!-- ============================================= -->
-      <!-- ANALYTICAL APPROACH                           -->
-      <!-- ============================================= -->
 
       <div class="prose">
 
@@ -280,15 +267,11 @@
           of examining relationships within insurance claims and
           understanding which characteristics may help distinguish
           legitimate claims from potentially fraudulent ones.
-        </p>
-
-        <p>
           Clustering and Principal Component Analysis are also
           used to explore the structure of the insurance claims
-          dataset. Clustering helps identify groups of claims
-          that share similar characteristics without requiring
-          those groups to be defined in advance. This can help
-          insurers recognize different types of claims and
+          dataset. Clustering helps identify groups of claims that
+          share similar characteristics without requiring those
+          groups to be defined in advance, which can help insurers
           investigate whether particular groups exhibit unusual
           patterns of cost or provider activity. Principal
           Component Analysis helps summarize relationships among
@@ -310,40 +293,25 @@
           Each coefficient can be interpreted in terms of how
           a characteristic is associated with expected cost or
           the odds of fraud, holding other characteristics
-          constant. Regression therefore allows claim severity
-          and fraud to be examined as two distinct outcomes
-          using a consistent analytical framework. AdaBoost,
-          another method explored in this project, builds a
-          strong classifier from many simple ones. Each simple
-          model is trained in turn, and every new model gives
-          extra attention to the claims that the earlier ones
-          got wrong, much like a reviewer who rechecks files
-          that were handled badly the first time. The models
-          then contribute weighted votes to the final decision.
-          Placing these methods next to Naive Bayes and Decision
-          Trees makes it possible to ask whether more flexible
-          approaches find patterns in claim cost and fraud that
-          simpler ones miss.
-        </p>
-
-        <p>
-          The project further examines Gradient Boosting and
-          XGBoost to investigate whether combining multiple
-          decision trees can improve prediction. Gradient
-          Boosting is applied to both fraud detection and claim
-          severity, while XGBoost is applied to fraud detection.
-          These approaches are compared with the earlier methods
-          to determine whether improvements in prediction are
-          substantial enough to be useful in practice. The final
-          supervised comparison includes seven classification
-          models for fraud detection and two regression models
-          for claim severity. Classification models are evaluated
-          using a common held-out test set, while regression
-          models are compared using their corresponding claim
-          cost prediction results. This comparison helps identify
-          the strengths and limitations of each approach without
-          assuming that one method is equally suitable for every
-          insurance-related decision.
+          constant. AdaBoost, another method explored in this
+          project, builds a strong classifier from many simple
+          ones by training each model in turn and giving extra
+          attention to the claims that the earlier ones got wrong,
+          much like a reviewer who rechecks files that were
+          handled badly the first time. The models then contribute
+          weighted votes to the final decision. The project further
+          examines Gradient Boosting and XGBoost to investigate
+          whether combining multiple decision trees can improve
+          prediction. Gradient Boosting is applied to both fraud
+          detection and claim severity, while XGBoost is applied
+          to fraud detection. The final supervised comparison
+          includes seven classification models for fraud detection
+          and two regression models for claim severity, with
+          classification models evaluated on a common held-out
+          test set. This comparison helps identify the strengths
+          and limitations of each approach without assuming that
+          one method is equally suitable for every insurance-related
+          decision.
         </p>
 
       </div>
