@@ -1,3 +1,4 @@
+
 /* =========================================================
    Claim File — shared stylesheet
    Design language: an insurance claims ledger / case folder.
@@ -24,16 +25,25 @@
   --tab-gap: 3px;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
+
+
 /* ---------- Global overflow guard ---------- */
 
-img, svg, video, table, figure {
+img,
+svg,
+video,
+table,
+figure {
   max-width: 100%;
 }
 
 img {
   height: auto;
 }
+
 html {
   scroll-behavior: smooth;
 }
@@ -48,7 +58,9 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-a { color: inherit; }
+a {
+  color: inherit;
+}
 
 .skip-link {
   position: absolute;
@@ -60,10 +72,12 @@ a { color: inherit; }
   z-index: 100;
   font-weight: 600;
 }
+
 .skip-link:focus {
   left: 1rem;
   top: 1rem;
 }
+
 
 /* ---------- Masthead ---------- */
 
@@ -113,6 +127,7 @@ a { color: inherit; }
   white-space: nowrap;
 }
 
+
 /* ---------- Folder-tab navigation ---------- */
 
 .tabs-wrap {
@@ -147,7 +162,10 @@ a { color: inherit; }
   border-top-right-radius: 6px;
   position: relative;
   top: 2px;
-  transition: color 0.15s ease, background 0.15s ease, top 0.15s ease;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease,
+    top 0.15s ease;
 }
 
 .tabs a:hover {
@@ -179,6 +197,7 @@ a { color: inherit; }
   border-radius: 50%;
 }
 
+
 /* ---------- Case file body ---------- */
 
 .case-file {
@@ -190,7 +209,10 @@ a { color: inherit; }
 .case-inner {
   max-width: 860px;
   margin: 0 auto;
-  padding: clamp(2rem, 5vw, 3.5rem) clamp(1rem, 4vw, 2.5rem) 4rem;
+  padding:
+    clamp(2rem, 5vw, 3.5rem)
+    clamp(1rem, 4vw, 2.5rem)
+    4rem;
 }
 
 .eyebrow {
@@ -224,13 +246,16 @@ a { color: inherit; }
 }
 
 @media (max-width: 800px) {
-  .content-cols { grid-template-columns: 1fr; }
+  .content-cols {
+    grid-template-columns: 1fr;
+  }
 }
 
 .prose p {
   margin: 0 0 1.15rem;
   color: var(--paper-text);
 }
+
 
 /* ---------- Sidebar ledger card ---------- */
 
@@ -262,7 +287,9 @@ a { color: inherit; }
   color: var(--paper-text-dim);
 }
 
-.ledger-card dt::after { content: ":"; }
+.ledger-card dt::after {
+  content: ":";
+}
 
 .chip-row {
   display: flex;
@@ -280,10 +307,20 @@ a { color: inherit; }
   border: 1px solid var(--line);
 }
 
-.chip.sev { color: var(--severity); border-color: var(--severity); }
-.chip.freq { color: var(--frequency); border-color: var(--frequency); }
+.chip.sev {
+  color: var(--severity);
+  border-color: var(--severity);
+}
 
-/* ---------- Research questions (ledger line items) ---------- */
+.chip.freq {
+  color: var(--frequency);
+  border-color: var(--frequency);
+}
+
+
+/* =========================================================
+   UPDATED: Research questions and answers
+   ========================================================= */
 
 .questions {
   margin: 2rem 0 0;
@@ -293,25 +330,160 @@ a { color: inherit; }
   border-top: 1px solid var(--line);
 }
 
-.questions li {
+
+/* Each question and answer occupies one ledger entry. */
+
+.questions > li {
   counter-increment: q;
-  display: grid;
-  grid-template-columns: 2.4rem 1fr;
-  gap: 0.9rem;
-  padding: 0.85rem 0;
+  position: relative;
+  display: block;
+  padding: 1.4rem 0 1.4rem 3.3rem;
   border-bottom: 1px solid var(--line);
-  align-items: baseline;
+  min-width: 0;
 }
 
-.questions li::before {
+
+/* Question number stays in its own space on the left. */
+
+.questions > li::before {
   content: counter(q, decimal-leading-zero);
+  position: absolute;
+  top: 1.45rem;
+  left: 0;
+  width: 2.4rem;
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   color: var(--gold);
   font-weight: 600;
   font-size: 0.85rem;
 }
 
-.questions li p { margin: 0; }
+
+/* All question and answer content uses the wider area. */
+
+.questions > li > * {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+
+/* Question text */
+
+.questions .question,
+.questions .question-title,
+.questions > li > strong,
+.questions > li > b {
+  display: block;
+  margin: 0 0 0.85rem;
+  color: var(--paper-text);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.65;
+}
+
+
+/* Answer paragraphs */
+
+.questions > li p {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  margin: 0 0 0.85rem;
+  color: var(--paper-text);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.75;
+  text-align: left;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.questions .answer,
+.questions .question-answer,
+.questions .qa-answer {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 0.8rem 0;
+  color: var(--paper-text);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.75;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+
+/* Supporting analysis and references */
+
+.questions .sources,
+.questions .question-source,
+.questions .qa-source,
+.questions .where-to-find {
+  display: block;
+  margin: 0.8rem 0 0;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--paper-text-dim);
+}
+
+.questions a {
+  color: var(--severity);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: break-word;
+}
+
+.questions a:hover {
+  color: var(--gold);
+}
+
+.questions a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.questions > li > :last-child {
+  margin-bottom: 0;
+}
+
+
+/* Responsive question layout */
+
+@media (max-width: 600px) {
+
+  .questions > li {
+    padding: 1.2rem 0 1.2rem 2.5rem;
+  }
+
+  .questions > li::before {
+    top: 1.25rem;
+    width: 1.8rem;
+    font-size: 0.78rem;
+  }
+
+  .questions .question,
+  .questions .question-title,
+  .questions > li > strong,
+  .questions > li > b {
+    font-size: 1rem;
+  }
+
+  .questions > li p,
+  .questions .answer,
+  .questions .question-answer,
+  .questions .qa-answer {
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+}
+
 
 /* ---------- Introduction: byline, sections, figure, references ---------- */
 
@@ -375,6 +547,7 @@ a { color: inherit; }
   line-height: 1.55;
 }
 
+
 /* ---------- Placeholder module sections ---------- */
 
 .placeholder {
@@ -383,13 +556,17 @@ a { color: inherit; }
   padding: 2.2rem;
 }
 
-.placeholder .eyebrow { color: var(--frequency); }
+.placeholder .eyebrow {
+  color: var(--frequency);
+}
 
 .placeholder p {
   margin: 0;
   color: var(--paper-text-dim);
 }
 
+
+/* ---------- Tables ---------- */
 
 .cluster-table {
   width: 100%;
@@ -398,10 +575,25 @@ a { color: inherit; }
   font-size: 0.9rem;
   overflow-x: auto;
 }
-.cluster-table caption { text-align: left; font-weight: 600; padding-bottom: 0.5rem; }
+
+.cluster-table caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: 0.5rem;
+}
+
 .cluster-table th,
-.cluster-table td { border: 1px solid #ccc; padding: 0.4rem 0.6rem; text-align: center; }
-.cluster-table thead th { background: #f3f3f3; }
+.cluster-table td {
+  border: 1px solid #ccc;
+  padding: 0.4rem 0.6rem;
+  text-align: center;
+}
+
+.cluster-table thead th {
+  background: #f3f3f3;
+}
+
+
 /* ---------- Footer ---------- */
 
 .site-footer {
@@ -418,7 +610,17 @@ a { color: inherit; }
   border-top: 1px solid var(--line-on-ink);
 }
 
+
+/* ---------- Accessibility ---------- */
+
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  * { transition: none !important; }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  * {
+    transition: none !important;
+  }
+
 }
