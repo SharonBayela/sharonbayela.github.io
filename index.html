@@ -85,13 +85,14 @@
 
 
       <!-- ============================================= -->
-      <!-- INTRODUCTION                                  -->
+      <!-- INTRODUCTION (5 paragraphs, 10 sentences each) -->
       <!-- ============================================= -->
 
-            <h3 class="section-heading">Introduction</h3>
+      <h3 class="section-heading">Introduction</h3>
 
       <div class="prose">
 
+        <!-- PARAGRAPH 1 -->
         <p>
           Insurance companies have faced rising pressure to manage
           the size and frequency of claims strategically, and this
@@ -127,6 +128,7 @@
           than reactively.
         </p>
 
+        <!-- PARAGRAPH 2 -->
         <p>
           Insurers manage this risk through an agreement made with
           each client, which typically includes risk-based pricing,
@@ -178,7 +180,6 @@
         <img
           src="images/Insurance Claim Lifecycle.png"
           alt="An image summarizing the claim insurance lifecycle"
-          style="width:100%; height:auto; display:block;"
         >
 
         <figcaption>
@@ -190,6 +191,7 @@
 
       <div class="prose">
 
+        <!-- PARAGRAPH 3 -->
         <p>
           Alongside the question of how much claims cost and how
           often they happen, insurers also have to worry about
@@ -232,7 +234,6 @@
         <img
           src="images/intro_stakeholders.png"
           alt="A diagram showing the groups that depend on a health insurer's ability to predict and manage claim costs."
-          style="width:100%; height:auto; display:block;"
         >
 
         <figcaption>
@@ -245,73 +246,61 @@
 
       <div class="prose">
 
+        <!-- PARAGRAPH 4 -->
         <p>
-          To better understand these patterns and identify potential
-          risks, this project explores how different methods can
-          help insurance companies make more informed decisions
-          using information from past claims. One of the methods
-          examined is Naive Bayes, which looks at patterns in
-          existing claims to estimate the likelihood that a new
-          claim belongs to a particular category, such as legitimate
-          or potentially fraudulent. For example, by examining
-          claim amounts, submission details, and other available
-          information, Naive Bayes can help identify claims that
-          may require closer investigation. Another method explored
-          in this project is the Decision Tree, which follows a
-          series of questions to determine where a claim is most
-          likely to belong. Much like how an insurance investigator
-          considers different details before making a decision,
-          a Decision Tree examines information step by step to
-          recognize patterns that may indicate higher costs or
-          unusual activity. Both approaches provide useful ways
-          of examining relationships within insurance claims and
-          understanding which characteristics may help distinguish
-          legitimate claims from potentially fraudulent ones.
-          Clustering and Principal Component Analysis are also
-          used to explore the structure of the insurance claims
-          dataset. Clustering helps identify groups of claims that
-          share similar characteristics without requiring those
-          groups to be defined in advance, which can help insurers
-          investigate whether particular groups exhibit unusual
-          patterns of cost or provider activity. Principal
-          Component Analysis helps summarize relationships among
-          several characteristics and identify broader patterns
-          within the data. Together, these approaches provide
-          an exploratory foundation for understanding whether
-          claim frequency and severity behave similarly or
-          represent different aspects of insurance risk.
+          Insurers have long relied on a mix of experience,
+          regulation, and careful review to keep claim costs under
+          control. Actuaries study past claims to set premiums that
+          are expected to cover future costs, and underwriters decide
+          which risks to accept and at what price. Separate teams
+          often review claims for errors and possible fraud, using
+          audits, tips, and investigators to catch problems after
+          claims arrive. These efforts have made insurance more
+          stable, but they are not perfect, and each one tends to
+          focus on a single piece of the puzzle. Questions about
+          how often claims occur, how much they cost, and which ones
+          look unusual are frequently handled separately. When they
+          are looked at in isolation, an insurer can miss how one
+          piece helps explain another. For example, a rise in total
+          spending might be blamed on expensive claims when the real
+          cause is more people seeking care, or the other way around.
+          A suspicious-looking claim might also turn out to be
+          perfectly normal once the insurer understands what is
+          typical for similar claims. Health insurance adds extra
+          complexity because care needs vary widely from person to
+          person and from year to year. This makes it all the more
+          important to understand what ordinary patterns look like
+          before deciding what is unusual.
         </p>
 
+        <!-- PARAGRAPH 5 -->
         <p>
-          Regression provides another way of studying insurance
-          claims. Linear regression estimates claim severity
-          as a dollar amount and provides a simple yardstick
-          that more complex models must beat. Logistic regression
-          applies a related idea to a yes-or-no question,
-          converting a weighted sum of a claim's characteristics
-          into the probability that the claim is fraudulent.
-          Each coefficient can be interpreted in terms of how
-          a characteristic is associated with expected cost or
-          the odds of fraud, holding other characteristics
-          constant. AdaBoost, another method explored in this
-          project, builds a strong classifier from many simple
-          ones by training each model in turn and giving extra
-          attention to the claims that the earlier ones got wrong,
-          much like a reviewer who rechecks files that were
-          handled badly the first time. The models then contribute
-          weighted votes to the final decision. The project further
-          examines Gradient Boosting and XGBoost to investigate
-          whether combining multiple decision trees can improve
-          prediction. Gradient Boosting is applied to both fraud
-          detection and claim severity, while XGBoost is applied
-          to fraud detection. The final supervised comparison
-          includes seven classification models for fraud detection
-          and two regression models for claim severity, with
-          classification models evaluated on a common held-out
-          test set. This comparison helps identify the strengths
-          and limitations of each approach without assuming that
-          one method is equally suitable for every insurance-related
-          decision.
+          There is still room to improve how insurers use the
+          information they already hold about claims. A clearer
+          picture of how often claims happen and how costly they
+          are could help insurers plan their finances with more
+          confidence. Better planning matters because unexpected
+          losses can lead to sudden premium increases or reduced
+          services for the people who depend on coverage. Fairer
+          pricing is another opportunity, since people should pay
+          rates that reflect real risk rather than rough guesses.
+          Employers who purchase coverage for their workers would
+          benefit from more predictable costs and clearer
+          explanations of why premiums change. Healthcare providers
+          would benefit when legitimate claims are recognized and
+          paid promptly instead of being delayed by broad, unfocused
+          reviews. Patients would benefit most of all, since fewer
+          improper payments help keep coverage affordable and
+          genuine claims are paid without unnecessary hassle. At
+          the same time, any approach has to be careful and
+          respectful, because a large or frequent claim is often
+          just a sign of real medical need. Reviewing unusual claims
+          with human judgment, rather than automatically rejecting
+          them, protects people from being treated unfairly. For
+          these reasons, looking at how often claims occur, how much
+          they cost, and which ones stand out together is a
+          worthwhile question for anyone who cares about affordable,
+          trustworthy health coverage.
         </p>
 
       </div>
