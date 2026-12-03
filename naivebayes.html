@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -51,15 +50,13 @@
 
       <h3>Overview</h3>
 
-      <p>Naive Bayes is a supervised classification algorithm that uses Bayes' theorem to predict which category an observation belongs to based on its features. It earns the name "naive" by assuming that predictor variables are conditionally independent given the class, a simplification that seldom holds in reality, yet allows the model to remain exceptionally fast, easy to implement, and effective for tasks like text categorization, spam filtering, fraud detection, and medical diagnostics.</p>
+      <p>Naive Bayes is a supervised classification method that predicts which category a record belongs to, based on its features. It uses Bayes' theorem: the probability of a class, given what is observed, depends on how common the class is overall and how typical the observed features are for that class.</p>
 
       <p style="text-align:center; font-size:1.1rem;">
-        <strong>
-          P(C | X) = [P(X | C) &times; P(C)] / P(X)
-        </strong>
+        <strong>P(C | X) = [P(X | C) &times; P(C)] / P(X)</strong>
       </p>
 
-      <p>In this formula, P(C | X) is the posterior probability of class C given the observed features X, P(C) is the prior probability of the class, P(X | C) is the likelihood, and P(X) is the probability of the observed features. The model picks the class with the highest posterior probability.</p>
+      <p>Here P(C | X) is the probability of class C given the features X, P(C) is how common the class is overall (the prior), and P(X | C) is how typical those features are within the class. The method picks the class with the highest probability. It is called &ldquo;naive&rdquo; because it treats each feature as if it were independent of the others once the class is known. That is rarely true in practice, but the simplification makes the method fast, simple, and effective for tasks such as spam filtering, fraud detection, and medical diagnosis.</p>
 
       <figure>
         <img src="images/nb_overview_flow.png"
@@ -68,11 +65,11 @@
 
         <figcaption>
           <strong>Figure: Naive Bayes Classification Workflow.</strong>
-          This diagram shows the overall process, from labeled observations to class probability estimation and prediction.
+          From labeled observations to class probability estimates and a prediction.
         </figcaption>
       </figure>
 
-      <p>This project employed two distinct variants. Multinomial Naive Bayes is generally suited for nonnegative count data, such as word occurrences in document classification, by modeling how frequently each feature appears within a class. In contrast, Bernoulli Naive Bayes targets binary features that indicate only the presence or absence of a trait using values of zero and one. Since the prepared claims data relies on binary indicator columns, both models can be applied. Although binary values do not perfectly align with the multinomial count framework, comparing the two approaches provides a valuable evaluation check.</p>
+      <p>Two variants were used. Multinomial Naive Bayes works with counts, such as how many times a word appears in a document. Bernoulli Naive Bayes works with yes/no features that say whether a trait is present or absent. The prepared claims data uses yes/no columns (explained under Data Prep), so both can be applied, and comparing them acts as a useful check.</p>
 
       <figure>
         <img src="images/nb_variants.png"
@@ -81,114 +78,46 @@
 
         <figcaption>
           <strong>Figure: Multinomial vs. Bernoulli Naive Bayes.</strong>
-          This comparison shows the two variants and the feature assumptions each one makes.
+          The two variants and the type of feature each one expects.
         </figcaption>
       </figure>
 
-      <!-- MULTINOMIAL NAIVE BAYES TRAINING -->
+      <h4>How Multinomial Naive Bayes Is Trained From Counts</h4>
 
-      <h4>How Multinomial Naive Bayes Is Trained</h4>
+      <p>Training means counting. The method looks at the labeled training claims and records how often each feature value appears among fraudulent claims and among legitimate claims. In this project, numeric variables such as claim amount were grouped into ranges, and categories were turned into yes/no columns, so each claim has a 1 in every column that describes it and a 0 elsewhere. A claim of $450, for example, has a 1 in the &ldquo;$300 to $500&rdquo; column. Training then takes four simple steps.</p>
 
-      <p>Multinomial Naive Bayes learns from labeled training observations by counting how frequently each feature occurs within each class. In text classification, these counts may represent the number of times a word appears in a document. In this insurance claims analysis, numerical variables are grouped into intervals and categorical variables are converted into binary indicators through one-hot encoding. Each indicator has a value of one when the corresponding feature category is present and zero otherwise.</p>
+      <h4>Step 1: Set the Class Priors</h4>
 
-      <p>For example, a claim amount of $450 activates the indicator representing the claim amount interval of $300 to $500. Summing this indicator across fraudulent training claims gives the number of fraudulent claims belonging to that interval. The same calculation is performed separately for legitimate claims and for every other encoded feature.</p>
-
-      <p>Training Multinomial Naive Bayes involves estimating class prior probabilities and class-conditional feature probabilities. These quantities are then used to calculate the probability scores for new observations.</p>
-
-      <h4>Step 1: Calculate Class Prior Probabilities</h4>
-
-      <p>The class prior represents the probability of observing a particular class before considering any predictor variables. When empirical class priors are used, the probability of class c is estimated by dividing the number of training observations belonging to that class by the total number of training observations.</p>
-
-      <p style="text-align:center; font-size:1.1rem;">
-        <strong>
-          P(C = c) = M<sub>c</sub> / M
-        </strong>
-      </p>
-
-      <p>Here, M<sub>c</sub> represents the number of training observations belonging to class c, while M represents the total number of training observations.</p>
-
-      <p>For the insurance claims training dataset, there are 7,337 legitimate claims and 663 fraudulent claims, giving the following empirical class probabilities:</p>
+      <p>The prior is how likely each class is before looking at any features. If it followed the training data, it would match the share of each class: 7,337 legitimate and 663 fraudulent claims. In this project both models were set to treat the two classes as equally likely (<code>fit_prior=False</code>). This stops the very large legitimate class from dominating, and it makes the model more sensitive to fraud.</p>
 
       <figure>
         <table class="cluster-table">
-
-          <caption>Empirical and Model Class Prior Probabilities</caption>
-
+          <caption>Class Priors</caption>
           <thead>
-            <tr>
-              <th>Class</th>
-              <th>Training Count</th>
-              <th>Empirical Prior</th>
-              <th>Prior Used by Model</th>
-            </tr>
+            <tr><th>Class</th><th>Training Count</th><th>Share of Training Data</th><th>Prior Used by Model</th></tr>
           </thead>
-
           <tbody>
-            <tr>
-              <td>Legitimate (0)</td>
-              <td>7,337</td>
-              <td>0.917125</td>
-              <td>0.500000</td>
-            </tr>
-
-            <tr>
-              <td>Fraud (1)</td>
-              <td>663</td>
-              <td>0.082875</td>
-              <td>0.500000</td>
-            </tr>
-
-            <tr>
-              <td>Total</td>
-              <td>8,000</td>
-              <td>1.000000</td>
-              <td>1.000000</td>
-            </tr>
+            <tr><td>Legitimate (0)</td><td>7,337</td><td>0.917125</td><td>0.500000</td></tr>
+            <tr><td>Fraud (1)</td><td>663</td><td>0.082875</td><td>0.500000</td></tr>
+            <tr><td>Total</td><td>8,000</td><td>1.000000</td><td>1.000000</td></tr>
           </tbody>
-
         </table>
-
         <figcaption>
-          <strong>Table: Class Prior Probabilities.</strong>
-          The empirical priors reflect the observed class distribution, whereas both fitted Naive Bayes models use equal class priors.
+          <strong>Table: Class Priors.</strong>
+          The data is about 92% legitimate, but both models start with a 50/50 prior.
         </figcaption>
       </figure>
 
-      <p>In this project, both Multinomial and Bernoulli Naive Bayes were initialized using <code>fit_prior=False</code>. Consequently, the models do not use the empirical class proportions as their prior probabilities. Instead, each class is assigned a prior probability of 0.5. This reduces the influence of the majority legitimate class on classification decisions and can increase the model's sensitivity to fraudulent claims.</p>
+      <h4>Step 2: Count the Features in Each Class</h4>
 
-      <h4>Step 2: Count Feature Occurrences Within Each Class</h4>
-
-      <p>After determining the class priors, Multinomial Naive Bayes calculates how frequently each encoded feature occurs among observations belonging to each class.</p>
-
-      <p style="text-align:center; font-size:1.1rem;">
-        <strong>
-          N<sub>cj</sub> =
-          &Sigma;<sub>i:y<sub>i</sub>=c</sub>
-          x<sub>ij</sub>
-        </strong>
-      </p>
-
-      <p>In this expression, N<sub>cj</sub> represents the total count of feature j within class c, x<sub>ij</sub> is the value of feature j for observation i, and y<sub>i</sub> is the known class label of observation i.</p>
-
-      <p>Because the prepared insurance claims features are binary indicators, the feature count is obtained by summing the ones within each class. Scikit-learn stores these counts in the fitted Multinomial Naive Bayes model through the attribute <code>feature_count_</code>.</p>
-
-      <p>To demonstrate this training process, consider the following hypothetical dataset containing six insurance claims and three encoded claim amount categories. This example is simplified for educational purposes and does not represent actual observations from the project's dataset.</p>
+      <p>Next, each feature column is added up separately within each class. The small made-up example below shows how this works: six claims, three claim amount ranges, and a fraud label. It is for illustration only and is not real project data.</p>
 
       <figure>
         <table class="cluster-table">
-
-          <caption>Illustrative One-Hot Encoded Training Dataset</caption>
-
+          <caption>Illustrative Training Data (Six Claims)</caption>
           <thead>
-            <tr>
-              <th>Claim</th>
-              <th>Amount &le; 300</th>
-              <th>Amount: 300&ndash;500</th>
-              <th>Amount: 500&ndash;700</th>
-              <th>Is_Fraud</th>
-            </tr>
+            <tr><th>Claim</th><th>Amount &le; 300</th><th>Amount 300&ndash;500</th><th>Amount 500&ndash;700</th><th>Is_Fraud</th></tr>
           </thead>
-
           <tbody>
             <tr><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
             <tr><td>2</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
@@ -197,484 +126,116 @@
             <tr><td>5</td><td>0</td><td>0</td><td>1</td><td>1</td></tr>
             <tr><td>6</td><td>0</td><td>0</td><td>1</td><td>1</td></tr>
           </tbody>
-
         </table>
-
         <figcaption>
-          <strong>Table: Illustrative Training Observations.</strong>
-          The binary indicators represent the claim amount category associated with each observation.
+          <strong>Table: Illustrative Training Data.</strong>
+          A 1 means the claim falls in that amount range.
         </figcaption>
       </figure>
-
-      <p>The feature counts are calculated separately for legitimate and fraudulent claims by summing each indicator column within its respective class.</p>
 
       <figure>
         <table class="cluster-table">
-
-          <caption>Feature Counts by Class</caption>
-
+          <caption>Counts by Class</caption>
           <thead>
-            <tr>
-              <th>Encoded Feature</th>
-              <th>Legitimate Count</th>
-              <th>Fraud Count</th>
-            </tr>
+            <tr><th>Feature</th><th>Legitimate Claims</th><th>Fraudulent Claims</th></tr>
           </thead>
-
           <tbody>
-            <tr>
-              <td>Amount &le; 300</td>
-              <td>2</td>
-              <td>0</td>
-            </tr>
-
-            <tr>
-              <td>Amount: 300&ndash;500</td>
-              <td>1</td>
-              <td>1</td>
-            </tr>
-
-            <tr>
-              <td>Amount: 500&ndash;700</td>
-              <td>0</td>
-              <td>2</td>
-            </tr>
-
-            <tr>
-              <td><strong>Total Feature Counts</strong></td>
-              <td><strong>3</strong></td>
-              <td><strong>3</strong></td>
-            </tr>
+            <tr><td>Amount &le; 300</td><td>2</td><td>0</td></tr>
+            <tr><td>Amount 300&ndash;500</td><td>1</td><td>1</td></tr>
+            <tr><td>Amount 500&ndash;700</td><td>0</td><td>2</td></tr>
+            <tr><td><strong>Total</strong></td><td><strong>3</strong></td><td><strong>3</strong></td></tr>
           </tbody>
-
         </table>
-
         <figcaption>
-          <strong>Table: Class-Specific Feature Counts.</strong>
-          Multinomial Naive Bayes uses these counts to estimate the relative frequency of each feature within each class.
+          <strong>Table: Counts by Class.</strong>
+          How many times each amount range appears among legitimate and fraudulent claims.
         </figcaption>
       </figure>
 
-      <p>The total feature count for class c is calculated by summing the counts across all encoded features:</p>
+      <h4>Step 3: Turn the Counts Into Shares</h4>
 
-      <p style="text-align:center; font-size:1.1rem;">
-        <strong>
-          N<sub>c</sub> =
-          &Sigma;<sub>j=1</sub><sup>V</sup>
-          N<sub>cj</sub>
-        </strong>
-      </p>
-
-      <p>Here, V represents the total number of encoded features. The illustrative dataset has three encoded features, whereas the actual insurance claims model has 78. The total feature count is not necessarily equal to the number of observations because a single observation may contain several active features.</p>
-
-      <h4>Step 3: Estimate Conditional Feature Probabilities</h4>
-
-      <p>Without smoothing, Multinomial Naive Bayes estimates the conditional probability of a feature by dividing its count within a particular class by the total feature count for that class.</p>
-
-      <p style="text-align:center; font-size:1.1rem;">
-        <strong>
-          &theta;<sub>cj</sub> =
-          N<sub>cj</sub> / N<sub>c</sub>
-        </strong>
-      </p>
-
-      <p>The quantity &theta;<sub>cj</sub> represents the probability assigned to feature j under the multinomial feature distribution for class c.</p>
+      <p>Each count is divided by the class total, which gives the share of that class's features that fall in each range. For legitimate claims, 2 of the 3 counts are in the lowest range, so its share is 2/3.</p>
 
       <figure>
         <table class="cluster-table">
-
-          <caption>Conditional Feature Probabilities Without Smoothing</caption>
-
+          <caption>Shares Without Smoothing</caption>
           <thead>
-            <tr>
-              <th>Encoded Feature</th>
-              <th>Legitimate Probability</th>
-              <th>Fraud Probability</th>
-            </tr>
+            <tr><th>Feature</th><th>Legitimate</th><th>Fraud</th></tr>
           </thead>
-
           <tbody>
-            <tr>
-              <td>Amount &le; 300</td>
-              <td>2/3 = 0.6667</td>
-              <td><strong>0/3 = 0</strong></td>
-            </tr>
-
-            <tr>
-              <td>Amount: 300&ndash;500</td>
-              <td>1/3 = 0.3333</td>
-              <td>1/3 = 0.3333</td>
-            </tr>
-
-            <tr>
-              <td>Amount: 500&ndash;700</td>
-              <td><strong>0/3 = 0</strong></td>
-              <td>2/3 = 0.6667</td>
-            </tr>
+            <tr><td>Amount &le; 300</td><td>2/3 = 0.6667</td><td><strong>0/3 = 0</strong></td></tr>
+            <tr><td>Amount 300&ndash;500</td><td>1/3 = 0.3333</td><td>1/3 = 0.3333</td></tr>
+            <tr><td>Amount 500&ndash;700</td><td><strong>0/3 = 0</strong></td><td>2/3 = 0.6667</td></tr>
           </tbody>
-
         </table>
-
         <figcaption>
-          <strong>Table: Unsmoothed Conditional Feature Probabilities.</strong>
-          Feature categories that have not been observed within a particular class receive a probability of zero.
+          <strong>Table: Shares Without Smoothing.</strong>
+          Two values are exactly zero because they never appeared in that class.
         </figcaption>
       </figure>
 
-      <!-- ZERO-FREQUENCY PROBLEM -->
+      <h4>Why Smoothing Is Needed</h4>
 
-      <h4>The Zero-Frequency Problem</h4>
+      <p>Those two zeros are a problem. No fraudulent claim in the six-claim sample was $300 or less, but that does not mean one could never occur, only that it did not show up in a small sample. The prediction step multiplies the prior by the share of every feature the new claim has, so a single zero turns the whole fraud score into zero, however strongly the other features point to fraud. Take a new claim of $250 with equal priors. The fraud score is 0.5 &times; 0 = 0, and the legitimate score is 0.5 &times; 0.6667 = 0.3333, so the claim would be called legitimate with 100% certainty. This is known as the zero-frequency problem, and it gets worse as the number of features grows, because any one missing combination can erase a class.</p>
 
-      <p>A major limitation of estimating probabilities directly from observed counts is that a feature may not occur within a particular class in the training dataset. This produces a conditional feature probability of zero, a situation known as the zero-frequency problem.</p>
+      <h4>How Smoothing Works</h4>
 
-      <p>In the illustrative dataset, no fraudulent claim has an amount of $300 or less. Without smoothing, the probability assigned to this feature under the fraudulent class is therefore zero.</p>
-
-      <p>Multinomial Naive Bayes calculates a class score by multiplying the class prior by the conditional feature probabilities, each raised to its observed feature count.</p>
-
-      <p style="text-align:center; font-size:1.1rem;">
-        <strong>
-          Score(c) =
-          P(C = c)
-          &times;
-          &prod;<sub>j=1</sub><sup>V</sup>
-          &theta;<sub>cj</sub><sup>x<sub>j</sub></sup>
-        </strong>
-      </p>
-
-      <p>Suppose a new insurance claim has an amount of $250, activating the first claim amount indicator. Without smoothing, its fraud score in the illustrative example becomes:</p>
-
-      <p style="text-align:center; font-size:1.1rem;">
-        <strong>
-          Score(Fraud) = 0.5 &times; 0 = 0
-        </strong>
-      </p>
-
-      <p>The legitimate class score is:</p>
-
-      <p style="text-align:center; font-size:1.1rem;">
-        <strong>
-          Score(Legitimate) =
-          0.5 &times; 0.6667 = 0.3333
-        </strong>
-      </p>
-
-      <p>In a model containing multiple active features, a single zero conditional probability would eliminate the entire score for that class, regardless of how strongly the remaining features support it. In extreme cases, zero probabilities may eliminate the scores of all classes, making normalization impossible.</p>
-
-      <p>This is problematic because the absence of a feature from a finite training sample does not establish that the feature is impossible within that class. Fraudulent claims with smaller amounts may still occur in future observations, even if none appeared in a particular training sample.</p>
-
-      <!-- ADDITIVE SMOOTHING -->
-
-      <h4>Additive Smoothing</h4>
-
-      <p>To overcome the zero-frequency problem, Multinomial Naive Bayes uses additive smoothing. A positive constant, known as alpha (&alpha;), is added to every feature count before estimating the conditional probabilities.</p>
-
-      <p style="text-align:center; font-size:1.1rem;">
-        <strong>
-          &theta;<sub>cj</sub> =
-          (N<sub>cj</sub> + &alpha;) /
-          (N<sub>c</sub> + &alpha;V)
-        </strong>
-      </p>
-
-      <p>In this formula:</p>
-
-      <ul>
-        <li>N<sub>cj</sub> is the observed count of feature j within class c.</li>
-        <li>N<sub>c</sub> is the total feature count within class c.</li>
-        <li>V is the total number of encoded features.</li>
-        <li>&alpha; is the smoothing parameter.</li>
-      </ul>
-
-      <p>The denominator includes &alpha;V because the smoothing constant is added to every feature count. This ensures that the conditional feature probabilities within each class continue to sum to one.</p>
-
-      <p>When alpha equals zero, no smoothing is applied. When alpha equals one, the method is known as Laplace smoothing or add-one smoothing. Other positive alpha values represent more general additive smoothing.</p>
-
-      <h4>Step 4: Apply Smoothing to the Feature Counts</h4>
-
-      <p>Using the illustrative dataset, consider the feature representing claim amounts of $300 or less within the fraudulent class. Its observed count is zero, the total feature count is three, and there are three encoded features.</p>
-
-      <p><strong>Without smoothing (&alpha; = 0):</strong></p>
-
-      <p style="text-align:center; font-size:1.1rem;">
-        <strong>
-          &theta;<sub>Fraud, Amount &le; 300</sub>
-          = (0 + 0) / (3 + 0 &times; 3)
-          = 0
-        </strong>
-      </p>
-
-      <p><strong>With Laplace smoothing (&alpha; = 1):</strong></p>
-
-      <p style="text-align:center; font-size:1.1rem;">
-        <strong>
-          &theta;<sub>Fraud, Amount &le; 300</sub>
-          = (0 + 1) / (3 + 1 &times; 3)
-          = 1/6
-          = 0.1667
-        </strong>
-      </p>
-
-      <p><strong>With additive smoothing (&alpha; = 5):</strong></p>
-
-      <p style="text-align:center; font-size:1.1rem;">
-        <strong>
-          &theta;<sub>Fraud, Amount &le; 300</sub>
-          = (0 + 5) / (3 + 5 &times; 3)
-          = 5/18
-          = 0.2778
-        </strong>
-      </p>
-
-      <p>The feature that previously had a probability of zero now receives a positive probability. Consequently, the presence of this feature no longer eliminates the fraudulent class score.</p>
+      <p>Smoothing fixes this by adding a small positive number, called alpha, to every count before the shares are calculated, and adding alpha for each feature to the class total so the shares still add up to 1. No feature can then have a share of zero. With alpha = 1, the fraud share for &ldquo;Amount &le; 300&rdquo; becomes (0 + 1) &divide; (3 + 3) = 1/6, or 0.1667. The added numbers are not extra claims; they are small adjustments that keep unseen values from being treated as impossible.</p>
 
       <figure>
         <div style="overflow-x:auto;">
-
           <table class="cluster-table">
-
-            <caption>Effect of Additive Smoothing on Conditional Feature Probabilities</caption>
-
+            <caption>Effect of Smoothing on the Shares</caption>
             <thead>
-              <tr>
-                <th>Feature</th>
-                <th>Class</th>
-                <th>Count</th>
-                <th>&alpha; = 0</th>
-                <th>&alpha; = 1</th>
-                <th>&alpha; = 5</th>
-              </tr>
+              <tr><th>Feature</th><th>Class</th><th>Count</th><th>&alpha; = 0</th><th>&alpha; = 1</th><th>&alpha; = 5</th></tr>
             </thead>
-
             <tbody>
-              <tr>
-                <td>Amount &le; 300</td>
-                <td>Legitimate</td>
-                <td>2</td>
-                <td>0.6667</td>
-                <td>0.5000</td>
-                <td>0.3889</td>
-              </tr>
-
-              <tr>
-                <td>Amount: 300&ndash;500</td>
-                <td>Legitimate</td>
-                <td>1</td>
-                <td>0.3333</td>
-                <td>0.3333</td>
-                <td>0.3333</td>
-              </tr>
-
-              <tr>
-                <td>Amount: 500&ndash;700</td>
-                <td>Legitimate</td>
-                <td>0</td>
-                <td><strong>0.0000</strong></td>
-                <td>0.1667</td>
-                <td>0.2778</td>
-              </tr>
-
-              <tr>
-                <td>Amount &le; 300</td>
-                <td>Fraud</td>
-                <td>0</td>
-                <td><strong>0.0000</strong></td>
-                <td>0.1667</td>
-                <td>0.2778</td>
-              </tr>
-
-              <tr>
-                <td>Amount: 300&ndash;500</td>
-                <td>Fraud</td>
-                <td>1</td>
-                <td>0.3333</td>
-                <td>0.3333</td>
-                <td>0.3333</td>
-              </tr>
-
-              <tr>
-                <td>Amount: 500&ndash;700</td>
-                <td>Fraud</td>
-                <td>2</td>
-                <td>0.6667</td>
-                <td>0.5000</td>
-                <td>0.3889</td>
-              </tr>
+              <tr><td>Amount &le; 300</td><td>Legitimate</td><td>2</td><td>0.6667</td><td>0.5000</td><td>0.3889</td></tr>
+              <tr><td>Amount 300&ndash;500</td><td>Legitimate</td><td>1</td><td>0.3333</td><td>0.3333</td><td>0.3333</td></tr>
+              <tr><td>Amount 500&ndash;700</td><td>Legitimate</td><td>0</td><td><strong>0.0000</strong></td><td>0.1667</td><td>0.2778</td></tr>
+              <tr><td>Amount &le; 300</td><td>Fraud</td><td>0</td><td><strong>0.0000</strong></td><td>0.1667</td><td>0.2778</td></tr>
+              <tr><td>Amount 300&ndash;500</td><td>Fraud</td><td>1</td><td>0.3333</td><td>0.3333</td><td>0.3333</td></tr>
+              <tr><td>Amount 500&ndash;700</td><td>Fraud</td><td>2</td><td>0.6667</td><td>0.5000</td><td>0.3889</td></tr>
             </tbody>
-
           </table>
-
         </div>
-
         <figcaption>
-          <strong>Table: Comparison of Smoothing Parameters.</strong>
-          Without smoothing, unseen features receive zero probabilities. Positive smoothing parameters prevent zero probabilities, while larger values move the conditional feature distributions toward uniformity. These calculations use the illustrative dataset rather than the actual fitted insurance claims model.
+          <strong>Table: Smoothing Parameters Compared.</strong>
+          With no smoothing, unseen values get zero. Any positive alpha removes the zeros, and larger values pull all the shares closer together.
         </figcaption>
       </figure>
 
-      <p>Although smoothing prevents zero probabilities, excessively large alpha values can reduce meaningful differences between feature distributions. As alpha increases, the conditional probabilities approach a uniform distribution of 1/V. Therefore, the smoothing parameter must balance the need to prevent zero probabilities against the need to preserve useful information from the observed training counts.</p>
+      <p>The size of alpha is a balance. Too little leaves the model fragile when a value is unseen, while too much makes every value look equally likely and hides real differences between the classes. For that reason alpha was chosen by cross-validation rather than set by hand (see Results).</p>
 
-      <!-- MANUAL CLASSIFICATION EXAMPLE -->
+      <h4>Step 4: Classify a New Claim</h4>
 
-      <h4>Step 5: Classify a New Observation</h4>
-
-      <p>Once the class priors and smoothed conditional feature probabilities have been estimated, the model can classify new observations. Consider the same hypothetical insurance claim with an amount of $250.</p>
-
-      <p>Its encoded feature vector is:</p>
-
-      <p style="text-align:center; font-size:1.1rem;">
-        <strong>X = [1, 0, 0]</strong>
-      </p>
-
-      <p>Using Laplace smoothing with alpha equal to one and equal class priors, the class scores are calculated as follows:</p>
-
-      <p style="text-align:center; font-size:1.1rem;">
-        <strong>
-          Score(Legitimate) =
-          0.5 &times; 0.5
-          = 0.25
-        </strong>
-      </p>
-
-      <p style="text-align:center; font-size:1.1rem;">
-        <strong>
-          Score(Fraud) =
-          0.5 &times; (1/6)
-          = 0.0833
-        </strong>
-      </p>
-
-      <p>These scores are normalized by dividing each score by the sum of the scores across both classes.</p>
-
-      <p style="text-align:center; font-size:1.1rem;">
-        <strong>
-          P(C = c | X) =
-          Score(c) / &Sigma;<sub>k</sub> Score(k)
-        </strong>
-      </p>
-
-      <p>The resulting posterior probabilities are:</p>
-
-      <p style="text-align:center; font-size:1.1rem;">
-        <strong>
-          P(Legitimate | X) =
-          0.25 / (0.25 + 1/12)
-          = 0.75
-        </strong>
-      </p>
-
-      <p style="text-align:center; font-size:1.1rem;">
-        <strong>
-          P(Fraud | X) =
-          (1/12) / (0.25 + 1/12)
-          = 0.25
-        </strong>
-      </p>
+      <p>To classify a claim, the model multiplies each class's prior by the shares of the features that claim has, then picks the class with the larger result. For the $250 claim with alpha = 1, the legitimate score is 0.5 &times; 0.5 = 0.25 and the fraud score is 0.5 &times; 0.1667 = 0.0833. Dividing each by their sum (0.3333) turns the scores into probabilities of 75% legitimate and 25% fraud.</p>
 
       <figure>
         <table class="cluster-table">
-
-          <caption>Illustrative Prediction With and Without Smoothing</caption>
-
+          <caption>Prediction for the $250 Claim</caption>
           <thead>
-            <tr>
-              <th>Class</th>
-              <th>Without Smoothing</th>
-              <th>Laplace Smoothing</th>
-              <th>Additive Smoothing (&alpha; = 5)</th>
-            </tr>
+            <tr><th>Class</th><th>No Smoothing</th><th>&alpha; = 1</th><th>&alpha; = 5</th></tr>
           </thead>
-
           <tbody>
-            <tr>
-              <td>Legitimate</td>
-              <td>100.00%</td>
-              <td>75.00%</td>
-              <td>58.33%</td>
-            </tr>
-
-            <tr>
-              <td>Fraud</td>
-              <td>0.00%</td>
-              <td>25.00%</td>
-              <td>41.67%</td>
-            </tr>
-
-            <tr>
-              <td><strong>Predicted Class</strong></td>
-              <td>Legitimate</td>
-              <td>Legitimate</td>
-              <td>Legitimate</td>
-            </tr>
+            <tr><td>Legitimate</td><td>100.00%</td><td>75.00%</td><td>58.33%</td></tr>
+            <tr><td>Fraud</td><td>0.00%</td><td>25.00%</td><td>41.67%</td></tr>
+            <tr><td><strong>Predicted Class</strong></td><td>Legitimate</td><td>Legitimate</td><td>Legitimate</td></tr>
           </tbody>
-
         </table>
-
         <figcaption>
-          <strong>Table: Effect of Smoothing on Classification.</strong>
-          Smoothing prevents the model from assigning a zero posterior probability to the fraudulent class solely because a feature was absent from its training observations. The predicted class remains legitimate in this example, but the model's estimated confidence changes.
+          <strong>Table: Effect of Smoothing on a Prediction.</strong>
+          The predicted class does not change here, but without smoothing the model is completely certain and with smoothing it admits some chance of fraud.
         </figcaption>
       </figure>
 
-      <p>This example demonstrates the complete Multinomial Naive Bayes training and prediction process: counting feature occurrences, estimating conditional probabilities, applying smoothing, combining probabilities with class priors, and selecting the class with the highest posterior probability.</p>
-
-      <p>In practical implementations, probabilities are calculated in logarithmic form to avoid numerical underflow when multiplying many small probabilities.</p>
-
-      <p style="text-align:center; font-size:1.1rem;">
-        <strong>
-          LogScore(c) =
-          log P(C = c) +
-          &Sigma;<sub>j=1</sub><sup>V</sup>
-          x<sub>j</sub> log(&theta;<sub>cj</sub>)
-        </strong>
-      </p>
-
-      <p>Scikit-learn stores the logarithms of the learned conditional feature probabilities in <code>feature_log_prob_</code> and the logarithms of the class priors in <code>class_log_prior_</code>. These quantities are used when predicting the class of an unseen insurance claim.</p>
-
-      <!-- BERNOULLI NAIVE BAYES -->
+      <p>The real model works the same way, only with 78 columns instead of 3. It is trained from 8,000 claims and scored on 2,000 it has never seen.</p>
 
       <h4>How Bernoulli Naive Bayes Differs</h4>
 
-      <p>Bernoulli Naive Bayes also learns from feature occurrences within each class, but unlike Multinomial Naive Bayes, it explicitly models both the presence and absence of each binary feature.</p>
+      <p>Bernoulli Naive Bayes also learns by counting, but it treats each column as a yes/no question and uses both answers as evidence. For each feature it works out how often it is present and how often it is absent within each class, and both are used when scoring a claim. Multinomial Naive Bayes, by contrast, only uses the features that are present. Smoothing is needed for the same reason: a feature that is always present or always absent in a class would otherwise get a probability of exactly 1 or 0.</p>
 
-      <p>For a binary feature, the smoothed probability that feature j is present within class c is:</p>
-
-      <p style="text-align:center; font-size:1.1rem;">
-        <strong>
-          p<sub>cj</sub> =
-          (N<sub>cj</sub> + &alpha;) /
-          (M<sub>c</sub> + 2&alpha;)
-        </strong>
-      </p>
-
-      <p>Here, M<sub>c</sub> is the number of training observations belonging to class c. The denominator includes 2&alpha; because each binary feature has two possible outcomes: present or absent.</p>
-
-      <p>The probability that the feature is absent is:</p>
-
-      <p style="text-align:center; font-size:1.1rem;">
-        <strong>
-          P(x<sub>j</sub> = 0 | C = c) =
-          1 &minus; p<sub>cj</sub>
-        </strong>
-      </p>
-
-      <p>The Bernoulli Naive Bayes class score is therefore calculated as:</p>
-
-      <p style="text-align:center; font-size:1.1rem;">
-        <strong>
-          Score(c) =
-          P(C = c)
-          &times;
-          &prod;<sub>j=1</sub><sup>V</sup>
-          p<sub>cj</sub><sup>x<sub>j</sub></sup>
-          (1 &minus; p<sub>cj</sub>)<sup>1 &minus; x<sub>j</sub></sup>
-        </strong>
-      </p>
-
-      <p>Smoothing is important for Bernoulli Naive Bayes because a feature that is always present or always absent within a training class would otherwise receive a probability of one or zero. Positive smoothing prevents these extreme estimates.</p>
-
-      <p>The distinction between the two models is that Multinomial Naive Bayes models the relative distribution of feature counts within a class, while Bernoulli Naive Bayes models the probability of each binary feature being present or absent. This makes Bernoulli Naive Bayes particularly relevant to the one-hot encoded insurance claims dataset.</p>
-
-      <p>The target variable in this analysis is <code>Is_Fraud</code>, where 0 is a legitimate claim and 1 is a fraudulent claim. Standard Multinomial and Bernoulli Naive Bayes are classification methods, so they do not directly estimate claim frequency, continuous claim severity, or risk-based premiums. Although this project's broader focus is frequency, severity, and pricing, fraud detection is examined here as a supplementary insurance risk classification problem.</p>
+      <p>The target variable in this analysis is <code>Is_Fraud</code> (0 legitimate, 1 fraudulent). Naive Bayes is a classification method, so it does not estimate claim frequency, claim severity, or premiums. Fraud detection is examined here as a supplementary insurance risk problem.</p>
 
     </section>
 
@@ -714,7 +275,7 @@
 
       <p>Rare categories in <code>State</code>, <code>Diagnosis_Code</code>, and <code>Procedure_Code</code> with fewer than 30 training observations were grouped into an "Other" category using training data only. The prepared predictor variables were converted into categorical representations and one-hot encoded, producing 78 nonnegative binary features. The test features were aligned to the training columns so both sets had identical predictors.</p>
 
-      <p>One-hot encoding is particularly important for Multinomial Naive Bayes because the model requires nonnegative feature values. Each binary indicator can be treated as a count of zero or one, allowing the algorithm to sum feature occurrences separately within legitimate and fraudulent training claims. For Bernoulli Naive Bayes, the same indicators directly represent the presence or absence of each feature category.</p>
+      <p>One-hot encoding is important here because Multinomial Naive Bayes needs nonnegative feature values. Each yes/no indicator can be treated as a count of zero or one, so the method can add them up separately within legitimate and fraudulent training claims. For Bernoulli Naive Bayes, the same indicators directly represent whether each feature category is present or absent.</p>
 
       <figure>
         <table class="cluster-table">
@@ -789,21 +350,13 @@
 
       <p>Naive Bayes addresses the early fraud detection part of the research question: whether patient, provider, and claim characteristics follow patterns that separate fraudulent claims from legitimate ones. It does not model claim frequency, severity, or premiums directly.</p>
 
-      <!-- MODEL TRAINING -->
+      <h4>Training the Two Classifiers</h4>
 
-      <h4>Training Multinomial and Bernoulli Naive Bayes</h4>
+      <p>Both classifiers were trained on 8,000 labeled claims and 78 encoded features, following the steps in the Overview. Multinomial Naive Bayes counted each feature separately within the legitimate and fraudulent classes and turned the counts into 78 smoothed shares per class. Bernoulli Naive Bayes used the same data but modeled whether each feature was present or absent. Both used equal class priors.</p>
 
-      <p>Both Naive Bayes classifiers were trained using 8,000 labeled insurance claims and 78 encoded predictor features. During training, Multinomial Naive Bayes calculated the total number of occurrences of each encoded feature separately within the legitimate and fraudulent classes. These class-specific counts were then converted into smoothed conditional feature probabilities.</p>
+      <h4>Choosing the Smoothing Value</h4>
 
-      <p>The fitted Multinomial Naive Bayes model therefore estimates 78 conditional feature probabilities for the legitimate class and another 78 for the fraudulent class, producing a total of 156 class-conditional feature probabilities. Both classes were assigned equal prior probabilities through the <code>fit_prior=False</code> setting.</p>
-
-      <p>Bernoulli Naive Bayes was trained using the same encoded dataset but estimated the probability of each binary feature being present or absent within each class.</p>
-
-      <!-- SMOOTHING PARAMETER SELECTION -->
-
-      <h4>Smoothing Parameter Selection</h4>
-
-      <p>The smoothing parameter was tuned using Scikit-learn's <code>GridSearchCV</code> with five-fold stratified cross-validation. Five candidate alpha values were evaluated separately for each classifier.</p>
+      <p>The smoothing value alpha was chosen with five-fold stratified cross-validation on the training set, trying five values (0.1, 0.5, 1.0, 2.0, 5.0) for each classifier. Average precision was the scoring measure, because fraud is rare and this measure focuses on how well the minority class is found. The testing set was not used in this step.</p>
 
       <figure>
         <table class="cluster-table">
@@ -858,69 +411,15 @@
 
         <figcaption>
           <strong>Table: Hyperparameter Tuning.</strong>
-          Both classifiers selected an additive smoothing parameter of 5.0 based on training cross-validation performance.
+          Both classifiers selected a smoothing value of 5.0 based on training cross-validation.
         </figcaption>
       </figure>
 
-      <p>Average precision was used as the cross-validation scoring metric because fraudulent claims represent a small proportion of the dataset. Unlike overall accuracy, average precision evaluates the model's ability to identify the minority class across classification thresholds.</p>
-
-      <p>The cross-validation procedure evaluated five smoothing configurations for each classifier, resulting in 25 cross-validation fits per model and 50 cross-validation fits across both classifiers. The selected configuration for each classifier was subsequently fitted on the complete training dataset.</p>
-
-      <h4>Interpretation of the Selected Smoothing Parameter</h4>
-
-      <p>Both classifiers selected alpha equal to 5.0. For Multinomial Naive Bayes, this means that five pseudo-counts were added to every class-specific feature count before estimating the conditional probabilities.</p>
-
-      <p>Because the actual encoded dataset contains 78 features, the smoothing formula for the fitted Multinomial Naive Bayes model becomes:</p>
-
-      <p style="text-align:center; font-size:1.1rem;">
-        <strong>
-          &theta;<sub>cj</sub> =
-          (N<sub>cj</sub> + 5) /
-          (N<sub>c</sub> + 5 &times; 78)
-        </strong>
-      </p>
-
-      <p style="text-align:center; font-size:1.1rem;">
-        <strong>
-          &theta;<sub>cj</sub> =
-          (N<sub>cj</sub> + 5) /
-          (N<sub>c</sub> + 390)
-        </strong>
-      </p>
-
-      <p>Thus, the smoothing procedure adds a total of 390 pseudo-counts to the feature count denominator for each class. These pseudo-counts are mathematical adjustments to the probability estimates and do not represent additional insurance claims or newly generated training observations.</p>
-
-      <p>If an encoded feature has never appeared within the fraudulent training class, its smoothed conditional feature probability becomes:</p>
-
-      <p style="text-align:center; font-size:1.1rem;">
-        <strong>
-          &theta;<sub>Fraud,j</sub> =
-          5 / (N<sub>Fraud</sub> + 390)
-          &gt; 0
-        </strong>
-      </p>
-
-      <p>Therefore, even when the observed feature count is zero, the fitted Multinomial Naive Bayes model assigns the feature a positive probability. This prevents a previously unseen feature category within a class from eliminating the entire class score during prediction.</p>
-
-      <p>For Bernoulli Naive Bayes, the selected smoothing parameter produces the following conditional feature probability:</p>
-
-      <p style="text-align:center; font-size:1.1rem;">
-        <strong>
-          p<sub>cj</sub> =
-          (N<sub>cj</sub> + 5) /
-          (M<sub>c</sub> + 10)
-        </strong>
-      </p>
-
-      <p>The denominator increases by ten because Bernoulli Naive Bayes considers two possible outcomes for each feature: presence and absence.</p>
-
-      <p>The selection of alpha equal to 5.0 indicates that this smoothing configuration achieved the highest cross-validation average precision among the five evaluated values for each classifier. However, 5.0 was also the largest candidate value considered. Consequently, the analysis does not establish that 5.0 is the globally optimal smoothing parameter or that larger values would necessarily perform worse.</p>
-
-      <!-- TEST PERFORMANCE -->
+      <p>An alpha of 5.0 means every feature starts each class with five &ldquo;imaginary&rdquo; observations, so no feature ever receives a probability of zero. These are adjustments to the estimates and not additional claims. Because 5.0 was the largest value tried, the search does not show that 5.0 is the best possible value, only the best of those tested.</p>
 
       <h4>Classification Performance on the Test Set</h4>
 
-      <p>Both classifiers were evaluated on the same testing set of 2,000 claims, made up of 1,834 legitimate and 166 fraudulent claims. Cross-validation on the training set selected a smoothing value of alpha equal to 5.0 for both models, and the two models produced identical classifications.</p>
+      <p>Both classifiers were evaluated on the same testing set of 2,000 claims, made up of 1,834 legitimate and 166 fraudulent claims. The two models produced identical classifications.</p>
 
       <figure>
         <table class="cluster-table">
@@ -1045,11 +544,11 @@
 
         <figcaption>
           <strong>Figure: Confusion Matrices.</strong>
-          These matrices compare actual and predicted fraud labels for both models. The two matrices are identical: 1,539 true negatives, 295 false positives, 3 false negatives, and 163 true positives.
+          The two matrices are identical: 1,539 true negatives, 295 false positives, 3 false negatives, and 163 true positives.
         </figcaption>
       </figure>
 
-      <p>Accuracy alone is misleading here. A model that labeled every claim legitimate would be correct for 1,834 of 2,000 claims (91.70%) and would detect no fraud, so the 85.10% accuracy of Naive Bayes is lower than that baseline because the fitted models trade accuracy for fraud detection. The more informative measures are recall and precision. The models caught 163 of the 166 fraudulent claims (98.19% recall), but only 35.59% of the 458 flagged claims were truly fraudulent. That is still about 4.3 times the 8.3% fraud rate in the test set, so a flagged claim is far more likely to be fraudulent than a randomly chosen one.</p>
+      <p>Accuracy alone is misleading here. Labeling every claim legitimate would be correct for 91.70% of claims and detect no fraud, so the 85.10% accuracy is lower because the models trade accuracy for fraud detection. They caught 163 of 166 fraudulent claims (98.19% recall), but only 35.59% of the 458 flagged claims were truly fraudulent. That is still about 4.3 times the 8.3% fraud rate in the test set.</p>
 
       <h4>Receiver Operating Characteristic Curve</h4>
 
@@ -1060,34 +559,15 @@
 
         <figcaption>
           <strong>Figure: ROC Curves.</strong>
-          The ROC curves for Multinomial and Bernoulli Naive Bayes overlap, each with an AUC of approximately 0.962, showing that the two classifiers rank fraudulent claims above legitimate ones about equally well.
+          The curves for the two classifiers overlap, each with an AUC of about 0.962.
         </figcaption>
       </figure>
 
-      <p>An ROC-AUC of 0.962 indicates strong discrimination between the classes on the test dataset. The average precision of approximately 0.68 is about eight times the no-skill baseline of 0.083, indicating that both classifiers provide substantially better precision-recall performance than a classifier without useful discriminatory information.</p>
-
-      <p>Both algorithms were trained with <code>fit_prior=False</code>, giving each class equal prior probabilities rather than relying on their actual frequencies. This configuration can increase fraud recall while also increasing the number of false positives. However, the independent effect of using uniform priors was not evaluated through a separate comparison with empirical class priors.</p>
-
-      <p>Multinomial and Bernoulli Naive Bayes achieved nearly identical performance on the one-hot encoded features. The observed difference of 0.001 in average precision is very small and does not provide sufficient evidence to conclude that one classifier is meaningfully superior to the other.</p>
-
-      <!-- FEATURE ASSOCIATIONS -->
+      <p>An ROC-AUC of 0.962 shows strong separation between the classes. The average precision of about 0.68 is roughly eight times the no-skill baseline of 0.083. The two variants performed almost identically (average precision differs by 0.001), so neither is meaningfully better. Equal class priors can raise fraud recall at the cost of more false alarms, but their separate effect was not tested against priors based on the actual class frequencies.</p>
 
       <h4>Feature Associations With Fraudulent and Legitimate Claims</h4>
 
-      <p>The fitted Multinomial Naive Bayes model was examined to identify which feature values were more strongly associated with each class. This was achieved by calculating the difference between the logarithms of the smoothed conditional feature probabilities for fraudulent and legitimate claims.</p>
-
-      <p style="text-align:center; font-size:1.1rem;">
-        <strong>
-          LogRatio<sub>j</sub> =
-          log(&theta;<sub>Fraud,j</sub>)
-          &minus;
-          log(&theta;<sub>Legitimate,j</sub>)
-        </strong>
-      </p>
-
-      <p>A positive log ratio indicates that the fitted multinomial feature probability is higher for fraudulent claims, while a negative log ratio indicates that the probability is higher for legitimate claims.</p>
-
-      <p>Because these probabilities are estimated from smoothed feature counts, additive smoothing also influences the magnitude of the log ratios. To reduce the influence of very rare feature categories, the interpretation was restricted to encoded features supported by at least thirty training observations.</p>
+      <p>The fitted Multinomial model was used to see which feature values lean toward each class. For every feature value, the log difference compares how common it is among fraudulent claims with how common it is among legitimate claims. A positive value leans toward fraud and a negative value toward legitimate claims. Only values supported by at least 30 training claims are shown, to avoid noise from rare categories.</p>
 
       <figure>
         <table class="cluster-table">
@@ -1147,19 +627,11 @@
 
         <figcaption>
           <strong>Table: Top Features Associated with Fraud.</strong>
-          Shorter service-to-claim intervals, larger claim amounts, and higher provider claim counts show the strongest relative associations with the fraud class.
+          Quick filing, large amounts, and high provider volume lean most strongly toward fraud.
         </figcaption>
       </figure>
 
-      <p>For example, a service-to-claim interval of two days or fewer has a log difference of 2.51. Exponentiating this value gives the ratio of the fitted conditional feature probabilities:</p>
-
-      <p style="text-align:center; font-size:1.1rem;">
-        <strong>
-          exp(2.51) &asymp; 12.30
-        </strong>
-      </p>
-
-      <p>This means that the smoothed multinomial feature probability assigned to this category is approximately 12.3 times greater under the fraudulent class than under the legitimate class. It should not be interpreted directly as a causal effect or as an individual claim's probability of fraud.</p>
+      <p>For example, a log difference of 2.51 for filing within two days means that value is about 12 times more common among fraudulent claims than among legitimate ones in the model's smoothed estimates. This describes a pattern and is not a probability of fraud for any single claim or evidence of cause.</p>
 
       <figure>
         <table class="cluster-table">
@@ -1219,7 +691,7 @@
 
         <figcaption>
           <strong>Table: Top Features Associated with Legitimate Claims.</strong>
-          Longer service-to-claim intervals and smaller claim amounts are more strongly associated with legitimate claims. These associations are descriptive and should not be read as evidence that any characteristic causes fraud.
+          Late filing and small amounts lean toward legitimate claims. These associations are descriptive and not evidence that any characteristic causes fraud.
         </figcaption>
       </figure>
 
@@ -1233,27 +705,13 @@
 
       <h3>Conclusions</h3>
 
-      <p>The Naive Bayes findings indicate that specific claim attributes effectively separate fraudulent submissions from legitimate ones. Both models achieved an ROC-AUC score of 0.962 and an average precision of approximately 0.68, producing identical classifications that caught 163 out of 166 fraudulent cases. Timing and financial amounts served as primary signals, where claims submitted within roughly six days of service, amounts exceeding $1,000, and high-volume providers associated with over 100 claims correlated more strongly with fraud. Conversely, extended service delays and smaller amounts aligned with legitimate claims, supporting the objective of early fraud detection, provided these characteristics are available at the intended prediction time.</p>
+      <p>Naive Bayes separated fraudulent from legitimate claims well. Both models reached an ROC-AUC of 0.962 and an average precision of about 0.68, and caught 163 of the 166 fraudulent claims. Timing and amount were the main signals: claims filed within roughly six days of service, amounts above $1,000, and providers with over 100 claims leaned toward fraud, while late filing and small amounts leaned toward legitimate claims. These characteristics are known at submission, which supports early fraud detection.</p>
 
-      <p>Multinomial Naive Bayes learns these patterns by counting feature occurrences within each class and converting the observed counts into conditional feature probabilities. The worked example demonstrates how the model is trained from labeled observations and how these probabilities are combined with class priors to classify unseen claims.</p>
+      <p>The method learns these patterns by counting how often each feature value appears in fraudulent and legitimate claims and turning the counts into shares. Smoothing is essential to this step: without it, a feature value missing from one class in the training data gets a probability of zero, which wipes out that class's score regardless of the other evidence. Adding a small number to every count (alpha) avoids this. Both models chose alpha = 5.0 by cross-validation, the largest value tried, so a wider search might find a better value.</p>
 
-      <p>Additive smoothing is an essential component of this training process because feature categories that are absent from a particular training class would otherwise receive zero probabilities. A single zero conditional probability can eliminate the entire class score, regardless of the information provided by other features. By adding positive pseudo-counts to the observed feature counts, smoothing prevents this zero-frequency problem and reduces the model's dependence on potentially incomplete training observations.</p>
+      <p>The models also flagged 295 legitimate claims as fraud, giving a precision of about 36% despite 98% recall. Reviewing the roughly 23% of claims flagged (458 of 2,000) would find about 98% of the fraud, so Naive Bayes works best as a first screening layer and not as a final decision maker.</p>
 
-      <p>Both Multinomial and Bernoulli Naive Bayes selected a smoothing parameter of 5.0 through five-fold stratified cross-validation. For Multinomial Naive Bayes, this adds five pseudo-counts to each of the 78 encoded feature counts within each class. Although smoothing ensures positive conditional feature probabilities, excessive smoothing can weaken meaningful differences between the classes. The selected value therefore represents the best-performing smoothing configuration among the evaluated candidates rather than a universally optimal value.</p>
-
-      <p>To maintain transparency, both models also flagged 295 legitimate claims as fraudulent, yielding a precision rate of about 36% despite achieving 98% recall. Examining approximately 23% of total claims flagged (458 out of 2,000) would identify approximately 98% of the actual fraudulent claims in the test dataset, positioning Naive Bayes as a potentially useful initial screening layer rather than a standalone decision engine.</p>
-
-      <p>Several limitations should be considered. First, the conditional independence assumption is unlikely to hold for all insurance claim characteristics, particularly for related features such as claim amount, service-to-claim duration, and provider activity. Furthermore, one-hot encoded indicators belonging to the same original categorical variable are structurally dependent. These relationships may affect the reliability of the estimated posterior probabilities.</p>
-
-      <p>Second, both classifiers use uniform class priors rather than the observed fraud prevalence. Consequently, their estimated posterior probabilities should not automatically be interpreted as calibrated real-world fraud probabilities. Additional probability calibration and threshold validation would be necessary before using these estimates in operational insurance decisions.</p>
-
-      <p>Third, the selected smoothing parameter of 5.0 was the highest value evaluated. A broader smoothing parameter search could be considered in future work using training cross-validation rather than the existing test results.</p>
-
-      <p>Fourth, although the independent test set was excluded from preprocessing and hyperparameter selection, the learned preprocessing steps were applied to the complete training subset before cross-validation. A stricter validation procedure would place these preprocessing steps inside a pipeline so that they are fitted separately within each cross-validation training fold.</p>
-
-      <p>Finally, the test dataset contains only 166 fraudulent claims. The strong association between service-to-claim duration and fraud should also be investigated to confirm that the variable does not contain information obtained after fraud identification. Similarly, provider claim counts should reflect information available at the intended prediction time.</p>
-
-      <p>Reflecting the overarching goals of the project, fraud classification remains distinct from modeling claim frequency and severity. These results do not directly estimate claim counts, financial payouts, or premium pricing, though appropriately validated fraud scores could potentially augment risk-based pricing models in later stages. Ultimately, Naive Bayes serves as a fast and straightforward baseline for fraud identification, leaving regression and boosting methods to address frequency and severity modeling more directly.</p>
+      <p>Several limits apply. The independence assumption is unlikely to hold for related features such as claim amount, filing time, and provider activity, and yes/no columns from the same category are dependent by construction, so the probabilities tend to be overconfident and are best used for ranking. Equal class priors mean the probabilities are not calibrated fraud rates, so calibration and threshold checks would be needed before real use. Only 166 fraudulent test claims were available, and the strong filing-time signal should be checked to confirm that it is known when a claim arrives. Finally, fraud classification is separate from modeling claim frequency, severity, and premiums, which are left to the regression and boosting tabs.</p>
 
     </section>
 
