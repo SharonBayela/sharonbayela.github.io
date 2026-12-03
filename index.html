@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -376,463 +375,353 @@
         <!-- QUESTION 01 -->
 
         <li>
+          <div class="qa-item">
 
-          <p class="question-title">
+            <p class="question-title">
+              <strong>
+                What is the difference between claim frequency
+                and claim severity, and why do insurers need
+                to understand both separately?
+              </strong>
+            </p>
 
-            <strong>
-              What is the difference between claim frequency
-              and claim severity, and why do insurers need
-              to understand both separately?
-            </strong>
+            <p class="qa-answer">
+              Claim frequency describes how often claims occur,
+              while severity describes how much each claim costs.
+              The average claim was $572.80, with a maximum of
+              $6,590.70, while monthly provider claim counts
+              clustered around 60&ndash;70. Studying both separately
+              helps explain whether financial losses arise from
+              more claims or higher costs.
+            </p>
 
-          </p>
+            <p class="qa-source">
+              <strong>Where to find the analysis:</strong>
+              <a href="dataprep_eda.html">Data Preparation and EDA</a>
+            </p>
 
-          <p class="qa-answer">
-            Claim frequency describes how often claims occur,
-            while severity describes how much each claim costs.
-            The average claim was $572.80, with a maximum of
-            $6,590.70, while monthly provider claim counts
-            clustered around 60&ndash;70. Studying both separately
-            helps explain whether financial losses arise from
-            more claims or higher costs.
-          </p>
-
-          <p class="qa-source">
-
-            <strong>Where to find the analysis:</strong>
-
-            <a href="dataprep_eda.html">
-              Data Preparation and EDA
-            </a>
-
-          </p>
-
+          </div>
         </li>
 
 
         <!-- QUESTION 02 -->
 
         <li>
+          <div class="qa-item">
 
-          <p class="question-title">
+            <p class="question-title">
+              <strong>
+                What patient, provider, or policy characteristics
+                are most closely associated with how often a
+                health insurance claim occurs?
+              </strong>
+            </p>
 
-            <strong>
-              What patient, provider, or policy characteristics
-              are most closely associated with how often a
-              health insurance claim occurs?
-            </strong>
+            <p class="qa-answer">
+              Provider monthly claim volume showed weak
+              relationships with other numeric characteristics
+              and appeared separately from cost in the analysis.
+              Higher provider volumes were associated with fraud
+              in the Naive Bayes analysis. No frequency prediction
+              model was built, and individual patient frequency
+              could not be measured without patient identifiers
+              and claim histories.
+            </p>
 
-          </p>
+            <p class="qa-source">
+              <strong>Where to find the analysis:</strong>
+              <a href="dataprep_eda.html">Data Preparation and EDA</a>
+              &middot;
+              <a href="pca.html">Principal Component Analysis</a>
+              &middot;
+              <a href="naivebayes.html">NaiveBayes</a>
+            </p>
 
-          <p class="qa-answer">
-            Provider monthly claim volume showed weak
-            relationships with other numeric characteristics
-            and appeared separately from cost in the analysis.
-            Higher provider volumes were associated with fraud
-            in the Naive Bayes analysis. No frequency prediction
-            model was built, and individual patient frequency
-            could not be measured without patient identifiers
-            and claim histories.
-          </p>
-
-          <p class="qa-source">
-
-            <strong>Where to find the analysis:</strong>
-
-            <a href="dataprep_eda.html">
-              Data Preparation and EDA
-            </a>
-
-            &middot;
-
-            <a href="pca.html">
-              Principal Component Analysis
-            </a>
-
-            &middot;
-
-            <a href="naivebayes.html">
-              NaiveBayes
-            </a>
-
-          </p>
-
+          </div>
         </li>
 
 
         <!-- QUESTION 03 -->
 
         <li>
+          <div class="qa-item">
 
-          <p class="question-title">
+            <p class="question-title">
+              <strong>
+                What characteristics are most closely associated
+                with how costly a health insurance claim becomes
+                once it happens?
+              </strong>
+            </p>
 
-            <strong>
-              What characteristics are most closely associated
-              with how costly a health insurance claim becomes
-              once it happens?
-            </strong>
+            <p class="qa-answer">
+              Patient age and other recorded characteristics
+              showed limited relationships with claim costs.
+              Linear regression explained 2.4% of cost variation,
+              while gradient boosting explained 7.1%. Fraudulent
+              claims averaged $990.93 compared with $535.01 for
+              legitimate claims, although confirmed fraud status
+              is not necessarily available at submission.
+            </p>
 
-          </p>
+            <p class="qa-source">
+              <strong>Where to find the analysis:</strong>
+              <a href="dataprep_eda.html">Data Preparation and EDA</a>
+              &middot;
+              <a href="regression.html">Regression</a>
+              &middot;
+              <a href="gradient_boosting.html">Gradient Boosting</a>
+            </p>
 
-          <p class="qa-answer">
-            Patient age and other recorded characteristics
-            showed limited relationships with claim costs.
-            Linear regression explained 2.4% of cost variation,
-            while gradient boosting explained 7.1%. Fraudulent
-            claims averaged $990.93 compared with $535.01 for
-            legitimate claims, although confirmed fraud status
-            is not necessarily available at submission.
-          </p>
-
-          <p class="qa-source">
-
-            <strong>Where to find the analysis:</strong>
-
-            <a href="dataprep_eda.html">
-              Data Preparation and EDA
-            </a>
-
-            &middot;
-
-            <a href="regression.html">
-              Regression
-            </a>
-
-            &middot;
-
-            <a href="gradient_boosting.html">
-              Gradient Boosting
-            </a>
-
-          </p>
-
+          </div>
         </li>
 
 
         <!-- QUESTION 04 -->
 
         <li>
+          <div class="qa-item">
 
-          <p class="question-title">
+            <p class="question-title">
+              <strong>
+                Do the factors that drive claim frequency differ
+                from the factors that drive claim severity,
+                or do they overlap?
+              </strong>
+            </p>
 
-            <strong>
-              Do the factors that drive claim frequency differ
-              from the factors that drive claim severity,
-              or do they overlap?
-            </strong>
+            <p class="qa-answer">
+              Provider claim volume and claim cost showed little
+              observed relationship. Principal Component Analysis
+              separated cost-related characteristics from frequency
+              and timing characteristics. Both claim amount and
+              provider volume were useful in fraud detection,
+              but the analysis did not establish causal drivers
+              of frequency or severity.
+            </p>
 
-          </p>
+            <p class="qa-source">
+              <strong>Where to find the analysis:</strong>
+              <a href="dataprep_eda.html">Data Preparation and EDA</a>
+              &middot;
+              <a href="pca.html">Principal Component Analysis</a>
+              &middot;
+              <a href="naivebayes.html">NaiveBayes</a>
+            </p>
 
-          <p class="qa-answer">
-            Provider claim volume and claim cost showed little
-            observed relationship. Principal Component Analysis
-            separated cost-related characteristics from frequency
-            and timing characteristics. Both claim amount and
-            provider volume were useful in fraud detection,
-            but the analysis did not establish causal drivers
-            of frequency or severity.
-          </p>
-
-          <p class="qa-source">
-
-            <strong>Where to find the analysis:</strong>
-
-            <a href="dataprep_eda.html">
-              Data Preparation and EDA
-            </a>
-
-            &middot;
-
-            <a href="pca.html">
-              Principal Component Analysis
-            </a>
-
-            &middot;
-
-            <a href="naivebayes.html">
-              NaiveBayes
-            </a>
-
-          </p>
-
+          </div>
         </li>
 
 
         <!-- QUESTION 05 -->
 
         <li>
+          <div class="qa-item">
 
-          <p class="question-title">
+            <p class="question-title">
+              <strong>
+                How do claim frequency and severity vary across
+                different types of health coverage, such as
+                Medicaid, Medicare, and private insurance?
+              </strong>
+            </p>
 
-            <strong>
-              How do claim frequency and severity vary across
-              different types of health coverage, such as
-              Medicaid, Medicare, and private insurance?
-            </strong>
+            <p class="qa-answer">
+              Claim costs were broadly similar across Medicaid,
+              Medicare, private insurance, Self-Pay and Other
+              coverage, with fraud rates around 7%&ndash;8.5%.
+              Premium benchmarks differed more substantially
+              across coverage groups. Frequency was not compared
+              by coverage type.
+            </p>
 
-          </p>
+            <p class="qa-source">
+              <strong>Where to find the analysis:</strong>
+              <a href="dataprep_eda.html">Data Preparation and EDA</a>
+            </p>
 
-          <p class="qa-answer">
-            Claim costs were broadly similar across Medicaid,
-            Medicare, private insurance, Self-Pay and Other
-            coverage, with fraud rates around 7%&ndash;8.5%.
-            Premium benchmarks differed more substantially
-            across coverage groups. Frequency was not compared
-            by coverage type.
-          </p>
-
-          <p class="qa-source">
-
-            <strong>Where to find the analysis:</strong>
-
-            <a href="dataprep_eda.html">
-              Data Preparation and EDA
-            </a>
-
-          </p>
-
+          </div>
         </li>
 
 
         <!-- QUESTION 06 -->
 
         <li>
+          <div class="qa-item">
 
-          <p class="question-title">
+            <p class="question-title">
+              <strong>
+                How does a patient's chronic condition status
+                relate to both how often they file claims and
+                how expensive those claims tend to be?
+              </strong>
+            </p>
 
-            <strong>
-              How does a patient's chronic condition status
-              relate to both how often they file claims and
-              how expensive those claims tend to be?
-            </strong>
+            <p class="qa-answer">
+              Chronic condition status was associated with an
+              estimated $10.60 lower claim cost in the regression
+              analysis, a small difference that should not be
+              interpreted causally. Individual claim frequency
+              could not be assessed, and provider volume was
+              not compared by chronic condition status.
+            </p>
 
-          </p>
+            <p class="qa-source">
+              <strong>Where to find the analysis:</strong>
+              <a href="regression.html">Regression</a>
+              &middot;
+              <a href="xgboost.html">XG Boost</a>
+            </p>
 
-          <p class="qa-answer">
-            Chronic condition status was associated with an
-            estimated $10.60 lower claim cost in the regression
-            analysis, a small difference that should not be
-            interpreted causally. Individual claim frequency
-            could not be assessed, and provider volume was
-            not compared by chronic condition status.
-          </p>
-
-          <p class="qa-source">
-
-            <strong>Where to find the analysis:</strong>
-
-            <a href="regression.html">
-              Regression
-            </a>
-
-            &middot;
-
-            <a href="xgboost.html">
-              XG Boost
-            </a>
-
-          </p>
-
+          </div>
         </li>
 
 
         <!-- QUESTION 07 -->
 
         <li>
+          <div class="qa-item">
 
-          <p class="question-title">
+            <p class="question-title">
+              <strong>
+                How does geographic location influence claim
+                frequency and severity across different states?
+              </strong>
+            </p>
 
-            <strong>
-              How does geographic location influence claim
-              frequency and severity across different states?
-            </strong>
+            <p class="qa-answer">
+              Average claim costs were highest in Texas and
+              New York and lowest in Illinois, although the
+              differences were modest. Premium benchmarks varied
+              more than claim costs. Claim frequency by state
+              was not analyzed, so geographic differences in
+              frequency remain unknown.
+            </p>
 
-          </p>
+            <p class="qa-source">
+              <strong>Where to find the analysis:</strong>
+              <a href="dataprep_eda.html">Data Preparation and EDA</a>
+            </p>
 
-          <p class="qa-answer">
-            Average claim costs were highest in Texas and
-            New York and lowest in Illinois, although the
-            differences were modest. Premium benchmarks varied
-            more than claim costs. Claim frequency by state
-            was not analyzed, so geographic differences in
-            frequency remain unknown.
-          </p>
-
-          <p class="qa-source">
-
-            <strong>Where to find the analysis:</strong>
-
-            <a href="dataprep_eda.html">
-              Data Preparation and EDA
-            </a>
-
-          </p>
-
+          </div>
         </li>
 
 
         <!-- QUESTION 08 -->
 
         <li>
+          <div class="qa-item">
 
-          <p class="question-title">
+            <p class="question-title">
+              <strong>
+                Why is it important for insurers to study
+                frequency and severity together, rather than
+                looking at total claim cost alone?
+              </strong>
+            </p>
 
-            <strong>
-              Why is it important for insurers to study
-              frequency and severity together, rather than
-              looking at total claim cost alone?
-            </strong>
+            <p class="qa-answer">
+              Many inexpensive claims can produce the same total
+              cost as a few expensive claims. The observed
+              provider volumes and claim costs showed little
+              relationship, and Principal Component Analysis
+              separated cost from frequency and timing.
+              Examining both helps insurers understand the
+              sources of financial pressure rather than relying
+              on total cost alone.
+            </p>
 
-          </p>
+            <p class="qa-source">
+              <strong>Where to find the analysis:</strong>
+              <a href="dataprep_eda.html">Data Preparation and EDA</a>
+              &middot;
+              <a href="pca.html">Principal Component Analysis</a>
+            </p>
 
-          <p class="qa-answer">
-            Many inexpensive claims can produce the same total
-            cost as a few expensive claims. The observed
-            provider volumes and claim costs showed little
-            relationship, and Principal Component Analysis
-            separated cost from frequency and timing.
-            Examining both helps insurers understand the
-            sources of financial pressure rather than relying
-            on total cost alone.
-          </p>
-
-          <p class="qa-source">
-
-            <strong>Where to find the analysis:</strong>
-
-            <a href="dataprep_eda.html">
-              Data Preparation and EDA
-            </a>
-
-            &middot;
-
-            <a href="pca.html">
-              Principal Component Analysis
-            </a>
-
-          </p>
-
+          </div>
         </li>
 
 
         <!-- QUESTION 09 -->
 
         <li>
+          <div class="qa-item">
 
-          <p class="question-title">
+            <p class="question-title">
+              <strong>
+                How can understanding claim frequency and
+                severity patterns help insurers detect claims
+                that may be unusual or potentially fraudulent?
+              </strong>
+            </p>
 
-            <strong>
-              How can understanding claim frequency and
-              severity patterns help insurers detect claims
-              that may be unusual or potentially fraudulent?
-            </strong>
+            <p class="qa-answer">
+              Claim amount, submission timing and provider
+              volume helped distinguish potentially fraudulent
+              claims. Across seven classification models,
+              ROC-AUC ranged from 0.960 to 0.973. XGBoost achieved
+              the highest average precision of 0.805, while
+              both Naive Bayes variants detected 163 of 166
+              fraudulent test claims but flagged 295 legitimate
+              claims. Suspicious claims require human review
+              rather than automatic rejection.
+            </p>
 
-          </p>
+            <p class="qa-source">
+              <strong>Where to find the analysis:</strong>
+              <a href="naivebayes.html">NaiveBayes</a>
+              &middot;
+              <a href="dectrees.html">DecTrees</a>
+              &middot;
+              <a href="regression.html">Regression</a>
+              &middot;
+              <a href="adaboost.html">Ada Boost</a>
+              &middot;
+              <a href="gradient_boosting.html">Gradient Boosting</a>
+              &middot;
+              <a href="xgboost.html">XG Boost</a>
+            </p>
 
-          <p class="qa-answer">
-            Claim amount, submission timing and provider
-            volume helped distinguish potentially fraudulent
-            claims. Across seven classification models,
-            ROC-AUC ranged from 0.960 to 0.973. XGBoost achieved
-            the highest average precision of 0.805, while
-            both Naive Bayes variants detected 163 of 166
-            fraudulent test claims but flagged 295 legitimate
-            claims. Suspicious claims require human review
-            rather than automatic rejection.
-          </p>
-
-          <p class="qa-source">
-
-            <strong>Where to find the analysis:</strong>
-
-            <a href="naivebayes.html">
-              NaiveBayes
-            </a>
-
-            &middot;
-
-            <a href="dectrees.html">
-              DecTrees
-            </a>
-
-            &middot;
-
-            <a href="regression.html">
-              Regression
-            </a>
-
-            &middot;
-
-            <a href="adaboost.html">
-              Ada Boost
-            </a>
-
-            &middot;
-
-            <a href="gradient_boosting.html">
-              Gradient Boosting
-            </a>
-
-            &middot;
-
-            <a href="xgboost.html">
-              XG Boost
-            </a>
-
-          </p>
-
+          </div>
         </li>
 
 
         <!-- QUESTION 10 -->
 
         <li>
+          <div class="qa-item">
 
-          <p class="question-title">
+            <p class="question-title">
+              <strong>
+                How could a clearer understanding of frequency
+                and severity patterns support fairer, more
+                accurate risk-based pricing for health
+                insurance policyholders?
+              </strong>
+            </p>
 
-            <strong>
-              How could a clearer understanding of frequency
-              and severity patterns support fairer, more
-              accurate risk-based pricing for health
-              insurance policyholders?
-            </strong>
+            <p class="qa-answer">
+              Separate estimates of claim frequency and severity
+              could support better financial planning, while
+              fraud screening could help protect insurance
+              resources. However, the strongest severity
+              prediction explained only 7.1% of cost variation,
+              and individual claim frequency and actual
+              policyholder premiums were unavailable. The study
+              therefore does not establish that a combined
+              approach improves pricing fairness or accuracy.
+            </p>
 
-          </p>
+            <p class="qa-source">
+              <strong>Where to find the analysis:</strong>
+              <a href="dataprep_eda.html">Data Preparation and EDA</a>
+              &middot;
+              <a href="regression.html">Regression</a>
+              &middot;
+              <a href="gradient_boosting.html">Gradient Boosting</a>
+            </p>
 
-          <p class="qa-answer">
-            Separate estimates of claim frequency and severity
-            could support better financial planning, while
-            fraud screening could help protect insurance
-            resources. However, the strongest severity
-            prediction explained only 7.1% of cost variation,
-            and individual claim frequency and actual
-            policyholder premiums were unavailable. The study
-            therefore does not establish that a combined
-            approach improves pricing fairness or accuracy.
-          </p>
-
-          <p class="qa-source">
-
-            <strong>Where to find the analysis:</strong>
-
-            <a href="dataprep_eda.html">
-              Data Preparation and EDA
-            </a>
-
-            &middot;
-
-            <a href="regression.html">
-              Regression
-            </a>
-
-            &middot;
-
-            <a href="gradient_boosting.html">
-              Gradient Boosting
-            </a>
-
-          </p>
-
+          </div>
         </li>
 
       </ol>
